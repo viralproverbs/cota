@@ -26,6 +26,23 @@ const gn: Partial<Record<keyof typeof es, GnEntry>> = {
   play: { text: "Emoñepyrũ", reviewed: false },
   pause: { text: "Epytu'u", reviewed: false },
   lgWet: { text: "Y guýpe", reviewed: false },
+  // reports (milestone 7)
+  makeReport: { text: "Emombe'u", reviewed: false },
+  shelters: { text: "Ñemo'ãha", reviewed: false },
+  stillThere: { text: "Oĩ gueteri", reviewed: false },
+  // places (milestone 6)
+  labelHome: { text: "Óga", reviewed: false },
+  labelWork: { text: "Mba'apo", reviewed: false },
+  labelSchool: { text: "Mbo'ehao", reviewed: false },
+  deletePlace: { text: "Mboguete", reviewed: false },
+  cancel: { text: "Heja", reviewed: false },
+  // replays (milestone 4)
+  replaysTitle: { text: "Y okakuaa ymaguare", reviewed: false },
+  backToToday: { text: "Jey ko árape", reviewed: false },
+  viewReplay: { text: "Hecha", reviewed: false },
+  // admin (milestone 7)
+  adminSignOut: { text: "Esẽ", reviewed: false },
+  adminRefresh: { text: "Embopyahu", reviewed: false },
 };
 
 export default gn;

@@ -1,5 +1,6 @@
+import { useRouter } from "expo-router";
 import React from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { Dataset, EventRow, Seasons, TrackRow } from "@cota/data";
 import { fmtNum } from "@cota/i18n";
 import { SeasonChart } from "@/components/history/SeasonChart";
@@ -10,9 +11,10 @@ import { colors, space } from "@/lib/theme";
 
 function EventItem({ e }: { e: EventRow }) {
   const { t, lang } = useLang();
+  const router = useRouter();
   const peak = e.ongoing || e.peak_m == null ? t("ongoing") : `${fmtNum(e.peak_m, 2, lang)} m`;
   return (
-    <View style={styles.event} accessible accessibilityLabel={`${e.year}, ${peak}. ${e.peak_when}. ${e.note}`}>
+    <View style={styles.event} accessibilityLabel={`${e.year}, ${peak}. ${e.peak_when}. ${e.note}`}>
       <View style={styles.eventHead}>
         <Text style={styles.eventYear}>{e.year}</Text>
         <Text style={[styles.eventPeak, e.ongoing && { color: colors.teal }]}>{peak}</Text>
@@ -27,6 +29,14 @@ function EventItem({ e }: { e: EventRow }) {
           {t("source")}: {e.source}
         </Text>
       ) : null}
+      <Pressable
+        accessibilityRole="link"
+        onPress={() => router.push({ pathname: "/", params: { event: String(e.year) } })}
+        style={({ pressed }) => [styles.mapLink, pressed && { opacity: 0.7 }]}
+        hitSlop={6}
+      >
+        <Text style={styles.mapLinkText}>{t("seeOnMap")} →</Text>
+      </Pressable>
     </View>
   );
 }
@@ -112,6 +122,8 @@ const styles = StyleSheet.create({
   eventYear: { fontSize: 18, fontWeight: "700", color: colors.ink },
   eventPeak: { fontSize: 18, fontWeight: "600", color: colors.ink, fontVariant: ["tabular-nums"] },
   tag: { fontSize: 12, color: colors.muted, backgroundColor: colors.chip, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, overflow: "hidden" },
+  mapLink: { alignSelf: "flex-start", minHeight: 36, justifyContent: "center", marginTop: 2 },
+  mapLinkText: { color: colors.teal, fontWeight: "600", fontSize: 14 },
   eventSub: { fontSize: 14, color: colors.ink },
   eventNote: { fontSize: 13, color: colors.muted, lineHeight: 18, marginTop: 2 },
   eventSource: { fontSize: 12, color: colors.muted },

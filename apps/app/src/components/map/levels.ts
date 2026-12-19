@@ -2,7 +2,7 @@
  * The timeline behind the map: one continuous day axis from six months ago, through today, to the end of the
  * forecast, and the river level at every gauge on every day. Pure functions, no DOM, so they can be tested.
  */
-import type { MapForecast, MapGauge, Recent, ScenarioId } from "@cota/data";
+import type { MapForecast, MapGauge, Recent, ReplayEvent, ScenarioId } from "@cota/data";
 import { lut } from "@cota/engine";
 
 export type Band = "p10" | "p50" | "p90";
@@ -103,4 +103,55 @@ export function monthTicks(frame: Frame): { i: number; date: Date }[] {
     if (dt.getDate() === 1) out.push({ i: d + frame.past, date: dt });
   }
   return out;
+}
+
+// ---------------------------------------------------------------- past floods (milestone 4)
+
+export interface ReplayLevel extends Level {
+  observed: boolean; // a reading that day, else filled along the river
+}
+
+/** Stage per bin for every day of a past flood, from the event file; only gauges on the map count. */
+export class ReplayStages {
+  private cache = new Map<number, Float32Array>();
+  readonly gauges: ReplayEvent["gauges"];
+  readonly peak: Float32Array;
+  constructor(public readonly ev: ReplayEvent) {
+    this.gauges = ev.gauges.filter((g) => g.on_map);
+    this.peak = Float32Array.from(ev.peak_profile);
+  }
+  levelOf(gaugeId: string, d: number): ReplayLevel | null {
+    const g = this.ev.gauges.find((x) => x.id === gaugeId);
+    if (!g) return null;
+    const i = Math.min(Math.max(d, 0), g.v.length - 1);
+    const v = g.v[i];
+    if (v == null) return { v: NaN, carried: true, observed: false };
+    return { v, carried: false, observed: g.observed[i] === 1 };
+  }
+  at(d: number): Float32Array {
+    const k = Math.min(Math.max(d, 0), this.ev.days - 1);
+    let s = this.cache.get(k);
+    if (!s) {
+      s = lut(this.gauges.map((g) => ({ chainage: g.chainage, level: g.v[k] ?? NaN })));
+      this.cache.set(k, s);
+    }
+    return s;
+  }
+  /** Highest level this gauge reached in the event, and the day. */
+  peakOf(gaugeId: string): { v: number; day: number } | null {
+    const g = this.ev.gauges.find((x) => x.id === gaugeId);
+    if (!g) return null;
+    let best = -Infinity, day = 0;
+    g.v.forEach((v, i) => {
+      if (v != null && v > best) {
+        best = v;
+        day = i;
+      }
+    });
+    return isFinite(best) ? { v: best, day } : null;
+  }
+}
+
+export function replayFrame(ev: ReplayEvent): Frame {
+  return { start: ev.start, past: 0, future: ev.days - 1, n: ev.days };
 }

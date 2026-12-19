@@ -1,9 +1,10 @@
 /**
  * The flood map on web: MapLibre GL JS with the OpenFreeMap basemap, the WebGL flood overlay, gauge markers,
  * a continuous timeline (six months ago → today → end of the forecast), scenario and outcome pickers,
- * tap-a-spot and gauge sheets. Phone first; the same screen works at desktop widths.
+ * tap-a-spot and gauge sheets, and past floods replayed on the same map or drawn as a hatch over today's.
+ * Phone first; the same screen works at desktop widths.
  */
-import { useNavigation } from "expo-router";
+import { useLocalSearchParams, useNavigation, useRouter } from "expo-router";
 import { Map as MLMap, type MapMouseEvent, Marker, NavigationControl, type LayerSpecification, setWorkerUrl } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -17,9 +18,14 @@ import { useLang } from "@/lib/lang";
 import { colors, space } from "@/lib/theme";
 import { FLOOD_TILE_URL, type FloodLayerApi } from "@/map/types";
 import { createFloodLayer } from "./flood";
-import { type Band, BANDS, Stages, dateOf, frameOf, monthTicks } from "./levels";
+import { attachReportsLayer, type ReportsLayerHandle } from "./ReportsLayer";
+import { HAS_BACKEND } from "@/lib/env";
+import { listReports } from "@/lib/api";
+import { type Band, BANDS, ReplayStages, Stages, dateOf, frameOf, monthTicks, replayFrame } from "./levels";
 import { injectMapCss } from "./mapCss";
-import { ATTRIBUTION_TEXT, AboutSheet, GaugeSheet, type SheetState, SpotSheet, dfmt } from "./Sheets";
+import { ReplayPicker, peakDate } from "./replay/ReplayPicker";
+import { usePastPeaks, useReplayEvent, useReplayIndex } from "./replay/useReplays";
+import { ATTRIBUTION_TEXT, AboutSheet, GaugeSheet, type Replay, type SheetState, SpotSheet, dfmt } from "./Sheets";
 
 const SCENARIOS: ScenarioId[] = ["ALL", "A", "B", "C", "D"];
 const SPEEDS = [1, 3, 7];
@@ -40,6 +46,8 @@ function reducedMotion(): boolean {
 export default function MapScreen() {
   const { t, lang } = useLang();
   const navigation = useNavigation();
+  const router = useRouter();
+  const params = useLocalSearchParams<{ event?: string }>();
   const { width } = useWindowDimensions();
   const narrow = width < 560;
   const fc = useJson<MapForecast>("latest/map/forecast.json");
@@ -56,10 +64,6 @@ export default function MapScreen() {
     navigation.setOptions({ headerShown: false });
   }, [navigation]);
 
-  const frame = useMemo(() => (f ? frameOf(f, r) : null), [f, r]);
-  const stages = useMemo(() => (f ? new Stages(f, r) : null), [f, r]);
-
-  const [day, setDay] = useState(0);
   const [scen, setScen] = useState<ScenarioId>("ALL");
   const [band, setBand] = useState<Band>("p50");
   const [showPond, setShowPond] = useState(false);
@@ -69,9 +73,44 @@ export default function MapScreen() {
   const [sheet, setSheet] = useState<SheetState>(null);
   const [ready, setReady] = useState(false);
 
+  // ---- past floods: the replay comes from the URL (?event=1983), so a link opens straight into it
+  const index = useReplayIndex();
+  const wanted = typeof params.event === "string" ? params.event : null;
+  const replayId = wanted && index?.some((row) => row.id === wanted) ? wanted : null;
+  const [compareId, setCompareId] = useState<string | null>(null);
+  const replayEv = useReplayEvent(replayId);
+  const compareEv = useReplayEvent(compareId);
+  const replay = useMemo<Replay | null>(() => (replayEv ? { ev: replayEv, stages: new ReplayStages(replayEv) } : null), [replayEv]);
+  const compare = useMemo<Replay | null>(() => (compareEv ? { ev: compareEv, stages: new ReplayStages(compareEv) } : null), [compareEv]);
+  const chooseReplay = (id: string | null) => {
+    setPlaying(false);
+    setSheet(null);
+    if (id) router.setParams({ event: id });
+    else router.replace("/");
+  };
+  const pastPeaks = usePastPeaks(index, sheet?.kind === "spot");
+
+  const liveFrame = useMemo(() => (f ? frameOf(f, r) : null), [f, r]);
+  const stages = useMemo(() => (f ? new Stages(f, r) : null), [f, r]);
+  const frame = replay ? replayFrame(replay.ev) : liveFrame;
+
+  // the selected day belongs to a timeline: entering a replay lands on its peak day, leaving goes back to today
+  const timelineKey = replay ? replay.ev.id : "live";
+  const [dayState, setDayState] = useState<{ key: string; day: number }>({ key: "live", day: 0 });
+  const day = dayState.key === timelineKey ? dayState.day : replay ? replay.ev.peak_day : 0;
+  const setDay = useCallback(
+    (next: number | ((d: number) => number)) =>
+      setDayState((prev) => {
+        const cur = prev.key === timelineKey ? prev.day : replay ? replay.ev.peak_day : 0;
+        return { key: timelineKey, day: typeof next === "function" ? next(cur) : next };
+      }),
+    [timelineKey, replay],
+  );
+
   const mapEl = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MLMap | null>(null);
   const layerRef = useRef<FloodLayerApi | null>(null);
+  const reportsRef = useRef<ReportsLayerHandle | null>(null);
   const markersRef = useRef<Map<string, { marker: Marker; el: HTMLDivElement; level: HTMLElement }>>(new Map());
   const stateRef = useRef({ sel, setSheet });
   useEffect(() => {
@@ -113,6 +152,24 @@ export default function MapScreen() {
       const layer = createFloodLayer({ indexUrl: `${FLOOD_TILE_URL}/index.json`, tileUrl: (z, x, y) => `${FLOOD_TILE_URL}/${z}/${x}/${y}.png` });
       map.addLayer(layer, firstSymbol);
       layerRef.current = layer;
+
+      // community reports (milestone 7): drawn above the flood overlay, refreshed per viewport when the backend exists
+      if (HAS_BACKEND) {
+        const reports: ReportsLayerHandle = attachReportsLayer(map);
+        reportsRef.current = reports;
+        let timer: ReturnType<typeof setTimeout> | null = null;
+        const refresh = () => {
+          const b = map.getBounds();
+          listReports({ south: b.getSouth(), west: b.getWest(), north: b.getNorth(), east: b.getEast() }).then((r) => {
+            if (r.ok) reports.update(r.rows);
+          });
+        };
+        map.on("moveend", () => {
+          if (timer) clearTimeout(timer);
+          timer = setTimeout(refresh, 400);
+        });
+        refresh();
+      }
 
       for (const g of f.gauges) {
         const el = document.createElement("div");
@@ -161,26 +218,38 @@ export default function MapScreen() {
     };
   }, [f]);
 
-  // ---- one frame: colour table + marker labels
+  // ---- one frame: colour table + marker labels (live forecast or a past flood)
   const raf = useRef(0);
   useEffect(() => {
     if (!f || !stages || !ready) return;
     if (raf.current) cancelAnimationFrame(raf.current);
     raf.current = requestAnimationFrame(() => {
       raf.current = 0;
-      const now = stages.at(0, scen, band);
-      const then = stages.at(day, scen, band);
+      const now = replay ? replay.stages.at(0) : stages.at(0, scen, band);
+      const then = replay ? replay.stages.at(day) : stages.at(day, scen, band);
       layerRef.current?.setTables(buildColors(now, then, day === 0), showPond);
-      const lv = stages.levels(day, scen, band);
+      const lv = replay ? null : stages.levels(day, scen, band);
       f.gauges.forEach((g, i) => {
         const m = markersRef.current.get(g.id);
         if (!m) return;
-        m.level.textContent = `${fmtNum(lv[i].v, 2, lang)} m`;
-        m.el.classList.toggle("rec", !g.short_record && lv[i].v > g.record);
+        const v = replay ? replay.stages.levelOf(g.id, day)?.v ?? NaN : lv![i].v;
+        m.level.textContent = isFinite(v) ? `${fmtNum(v, 2, lang)} m` : "—";
+        m.el.classList.toggle("rec", !g.short_record && v > g.record);
         m.el.classList.toggle("sel", g.id === sel);
       });
     });
-  }, [f, stages, ready, day, scen, band, showPond, lang, sel]);
+  }, [f, stages, ready, day, scen, band, showPond, lang, sel, replay]);
+
+  // ---- compare hatch: where a past flood's peak reached
+  useEffect(() => {
+    if (!ready) return;
+    if (!compare) {
+      layerRef.current?.setCompare(null);
+      return;
+    }
+    const peak = compare.stages.peak;
+    layerRef.current?.setCompare(buildColors(peak, peak, true));
+  }, [compare, ready]);
 
   // ---- play
   useEffect(() => {
@@ -195,15 +264,13 @@ export default function MapScreen() {
       });
     }, period);
     return () => clearInterval(id);
-  }, [playing, speedIdx, frame]);
+  }, [playing, speedIdx, frame, setDay]);
 
-  const togglePlay = useCallback(() => {
+  const togglePlay = () => {
     if (!frame) return;
-    setPlaying((p) => {
-      if (!p && day >= frame.future) setDay(0);
-      return !p;
-    });
-  }, [frame, day]);
+    if (!playing && day >= frame.future) setDay(0);
+    setPlaying(!playing);
+  };
 
   const goTo = useCallback(
     (id: string) => {
@@ -215,7 +282,7 @@ export default function MapScreen() {
     [f],
   );
 
-  if (!f || !frame || !stages) {
+  if (!f || !frame || !stages || !liveFrame) {
     return (
       <View style={[st.fill, { padding: space.md, justifyContent: "center" }]}>
         <Loading error={fc.error} />
@@ -226,12 +293,23 @@ export default function MapScreen() {
   const dt = dateOf(frame.start, day);
   const selIdx = Math.max(0, f.gauges.findIndex((g) => g.id === sel));
   const selG = f.gauges[selIdx];
-  const lv = stages.levels(day, scen, band)[selIdx];
-  const head = day === 0 ? t("todayIs") : day === -1 ? t("yesterday") : day === 1 ? t("tomorrow") : day < 0 ? t("daysAgo", { n: -day }) : t("inDays", { n: day });
-  const delta = day === 0 ? "" : ` (${lv.v >= selG.today ? "+" : ""}${fmtNum(lv.v - selG.today, 2, lang)})`;
+  const liveLv = stages.levels(Math.min(day, liveFrame.future), scen, band)[selIdx];
+  const replayLv = replay ? replay.stages.levelOf(selG.id, day) : null;
+  const lvV = replay ? (replayLv?.v ?? NaN) : liveLv.v;
+  const head = replay
+    ? day === 0 && replay.ev.days > 1
+      ? t("replayStart")
+      : t("replayDay", { n: day + 1 })
+    : day === 0 ? t("todayIs") : day === -1 ? t("yesterday") : day === 1 ? t("tomorrow") : day < 0 ? t("daysAgo", { n: -day }) : t("inDays", { n: day });
+  const delta = replay || day === 0 ? "" : ` (${liveLv.v >= selG.today ? "+" : ""}${fmtNum(liveLv.v - selG.today, 2, lang)})`;
+  const marker = replay ? (replayLv && !replayLv.observed ? " *" : "") : liveLv.carried ? " *" : "";
   const ticks = monthTicks(frame);
   const sliderValue = day + frame.past;
   const runLabel = dfmt(new Date(f.run_date + "T12:00:00"), lang, { day: "numeric", month: "long", year: "numeric" });
+  const singleDay = !!replay && replay.ev.days <= 1;
+  const replayTitle = replay
+    ? `${t("replayOf", { year: replay.ev.year })}${replay.ev.peak_m != null ? ` · ${t("replayPeak", { v: fmtNum(replay.ev.peak_m, 2, lang), date: peakDate(replay.ev.peak_date, lang) })}` : ""}`
+    : null;
 
   return (
     <View style={st.fill}>
@@ -244,10 +322,17 @@ export default function MapScreen() {
 
       {/* top: title and controls */}
       <View style={[st.top, narrow && { flexDirection: "column" }]} pointerEvents="box-none">
-        <View style={[st.card, st.title, narrow && { flex: 0 }]}>
-          <Text style={st.h1} accessibilityRole="header">{t("mapTitle")}</Text>
-          <Text style={st.sub}>{t("mapSub", { date: runLabel })}</Text>
+        <View style={[st.card, st.title, narrow && { flex: 0 }, replay && st.titleReplay]}>
+          <Text style={st.h1} accessibilityRole="header">{replayTitle ?? t("mapTitle")}</Text>
+          <Text style={st.sub}>
+            {replay ? (replay.ev.method === "reconstructed" ? (lang === "en" ? replay.ev.note_en : replay.ev.note_es) : replay.ev.interpolated_gauges.length ? t("interpolatedTag", { n: replay.ev.interpolated_gauges.length }) : t("fromReadings")) : t("mapSub", { date: runLabel })}
+          </Text>
           <View style={st.rowWrap}>
+            {replay ? (
+              <Pressable accessibilityRole="button" onPress={() => chooseReplay(null)} style={({ pressed }) => [st.pill, st.pillOn, pressed && { opacity: 0.7 }]}>
+                <Text style={[st.pillText, { color: "#fff", fontWeight: "600" }]}>{t("backToToday")}</Text>
+              </Pressable>
+            ) : null}
             <select className="cota-select pill" aria-label={t("goTo")} value={sel} onChange={(e) => goTo(e.target.value)}>
               {f.gauges.map((g) => (
                 <option key={g.id} value={g.id}>
@@ -255,94 +340,116 @@ export default function MapScreen() {
                 </option>
               ))}
             </select>
+            <Pressable accessibilityRole="button" accessibilityState={{ selected: !!replay || !!compare }} onPress={() => setSheet({ kind: "replays" })} style={({ pressed }) => [st.pill, (replay || compare) && { borderColor: colors.red }, pressed && { opacity: 0.7 }]}>
+              <Text style={st.pillText}>{t("replaysTitle")}</Text>
+            </Pressable>
             <Pressable accessibilityRole="button" onPress={() => setSheet({ kind: "about" })} style={({ pressed }) => [st.pill, pressed && { opacity: 0.7 }]}>
               <Text style={st.pillText}>{t("how")}</Text>
             </Pressable>
           </View>
         </View>
-        <View style={[st.card, st.ctl, narrow && { alignSelf: "flex-end", width: 170 }]}>
-          <View>
-            <Text style={st.label} nativeID="scen-label">{t("scenario")}</Text>
-            <select className="cota-select" aria-labelledby="scen-label" value={scen} onChange={(e) => setScen(e.target.value as ScenarioId)} style={{ width: "100%" }}>
-              {SCENARIOS.map((id) => {
-                const sc = f.scenarios.find((x) => x.id === id);
-                return (
-                  <option key={id} value={id}>
-                    {id === "ALL" ? scenName(id) : `${scenName(id)} · ${Math.round((sc?.weight ?? 0) * 100)} %`}
-                  </option>
-                );
-              })}
-            </select>
-          </View>
-          <View>
-            <Text style={st.label}>{t("outcome")}</Text>
-            <View style={st.seg} accessibilityRole="radiogroup">
-              {BANDS.map((b) => (
-                <Pressable
-                  key={b}
-                  accessibilityRole="radio"
-                  accessibilityState={{ selected: band === b, checked: band === b }}
-                  onPress={() => setBand(b)}
-                  style={[st.segBtn, band === b && st.segOn]}
-                >
-                  <Text style={[st.segText, band === b && { color: "#fff", fontWeight: "600" }]}>{t(b === "p10" ? "better" : b === "p50" ? "typical" : "worse")}</Text>
-                </Pressable>
-              ))}
+        {!replay ? (
+          <View style={[st.card, st.ctl, narrow && { alignSelf: "flex-end", width: 170 }]}>
+            <View>
+              <Text style={st.label} nativeID="scen-label">{t("scenario")}</Text>
+              <select className="cota-select" aria-labelledby="scen-label" value={scen} onChange={(e) => setScen(e.target.value as ScenarioId)} style={{ width: "100%" }}>
+                {SCENARIOS.map((id) => {
+                  const sc = f.scenarios.find((x) => x.id === id);
+                  return (
+                    <option key={id} value={id}>
+                      {id === "ALL" ? scenName(id) : `${scenName(id)} · ${Math.round((sc?.weight ?? 0) * 100)} %`}
+                    </option>
+                  );
+                })}
+              </select>
+            </View>
+            <View>
+              <Text style={st.label}>{t("outcome")}</Text>
+              <View style={st.seg} accessibilityRole="radiogroup">
+                {BANDS.map((b) => (
+                  <Pressable
+                    key={b}
+                    accessibilityRole="radio"
+                    accessibilityState={{ selected: band === b, checked: band === b }}
+                    onPress={() => setBand(b)}
+                    style={[st.segBtn, band === b && st.segOn]}
+                  >
+                    <Text style={[st.segText, band === b && { color: "#fff", fontWeight: "600" }]}>{t(b === "p10" ? "better" : b === "p50" ? "typical" : "worse")}</Text>
+                  </Pressable>
+                ))}
+              </View>
             </View>
           </View>
-        </View>
+        ) : null}
       </View>
 
       {/* bottom: sheet or timeline */}
       <View style={st.bottom} pointerEvents="box-none">
         {sheet?.kind === "gauge" && f.gauges.find((g) => g.id === sheet.id) ? (
-          <GaugeSheet g={f.gauges.find((g) => g.id === sheet.id)!} f={f} frame={frame} stages={stages} day={day} scen={scen} scenName={scenName(scen)} band={band} onClose={() => setSheet(null)} />
+          <GaugeSheet g={f.gauges.find((g) => g.id === sheet.id)!} f={f} frame={frame} stages={stages} day={day} scen={scen} scenName={scenName(scen)} band={band} replay={replay} onClose={() => setSheet(null)} />
         ) : sheet?.kind === "spot" ? (
-          <SpotSheet lng={sheet.lng} lat={sheet.lat} sample={sheet.sample} f={f} frame={frame} stages={stages} day={day} scen={scen} band={band} onClose={() => setSheet(null)} />
+          <SpotSheet lng={sheet.lng} lat={sheet.lat} sample={sheet.sample} f={f} frame={frame} stages={stages} day={day} scen={scen} band={band} replay={replay} compare={compare} pastPeaks={pastPeaks} onClose={() => setSheet(null)} />
         ) : sheet?.kind === "about" ? (
-          <AboutSheet onClose={() => setSheet(null)} />
+          <AboutSheet f={f} onClose={() => setSheet(null)} />
+        ) : sheet?.kind === "replays" && index ? (
+          <ReplayPicker rows={index} replayId={replayId} compareId={compareId} onReplay={chooseReplay} onCompare={(id) => setCompareId(id)} onClose={() => setSheet(null)} />
         ) : (
           <View style={[st.card, st.time]} accessibilityLabel={t("mapTitle")}>
             <View style={st.trow}>
-              <Pressable accessibilityRole="button" accessibilityLabel={playing ? t("pause") : t("play")} onPress={togglePlay} style={({ pressed }) => [st.play, pressed && { opacity: 0.8 }]}>
+              <Pressable accessibilityRole="button" accessibilityLabel={playing ? t("pause") : t("play")} disabled={singleDay} onPress={togglePlay} style={({ pressed }) => [st.play, singleDay && { opacity: 0.4 }, pressed && { opacity: 0.8 }]}>
                 <Text style={{ color: "#fff", fontSize: 18, lineHeight: 20 }}>{playing ? "❚❚" : "▶"}</Text>
               </Pressable>
               <View style={{ flex: 1 }}>
                 <Text style={st.dlabel} accessibilityLiveRegion="polite">{dfmt(dt, lang, { weekday: "short", day: "numeric", month: "short", year: "numeric" })}</Text>
                 <Text style={st.dsub} numberOfLines={2}>
-                  {head} · {selG.name} {fmtNum(lv.v, 2, lang)} m{delta}
-                  {lv.carried ? " *" : ""}
+                  {head} · {selG.name} {isFinite(lvV) ? `${fmtNum(lvV, 2, lang)} m` : "—"}
+                  {delta}
+                  {marker}
                 </Text>
               </View>
-              <Pressable accessibilityRole="button" accessibilityLabel={t("speed")} onPress={() => setSpeedIdx((i) => (i + 1) % SPEEDS.length)} style={({ pressed }) => [st.pill, pressed && { opacity: 0.7 }]}>
-                <Text style={st.pillText}>{SPEEDS[speedIdx]}×</Text>
-              </Pressable>
-              <Pressable accessibilityRole="button" onPress={() => setDay(0)} style={({ pressed }) => [st.pill, day === 0 && { borderColor: colors.teal }, pressed && { opacity: 0.7 }]}>
-                <Text style={st.pillText}>{t("today")}</Text>
-              </Pressable>
+              {!singleDay ? (
+                <Pressable accessibilityRole="button" accessibilityLabel={t("speed")} onPress={() => setSpeedIdx((i) => (i + 1) % SPEEDS.length)} style={({ pressed }) => [st.pill, pressed && { opacity: 0.7 }]}>
+                  <Text style={st.pillText}>{SPEEDS[speedIdx]}×</Text>
+                </Pressable>
+              ) : null}
+              {replay ? (
+                <Pressable accessibilityRole="button" onPress={() => setDay(replay.ev.peak_day)} style={({ pressed }) => [st.pill, day === replay.ev.peak_day && { borderColor: colors.teal }, pressed && { opacity: 0.7 }]}>
+                  <Text style={st.pillText}>{t("peak")}</Text>
+                </Pressable>
+              ) : (
+                <Pressable accessibilityRole="button" onPress={() => setDay(0)} style={({ pressed }) => [st.pill, day === 0 && { borderColor: colors.teal }, pressed && { opacity: 0.7 }]}>
+                  <Text style={st.pillText}>{t("today")}</Text>
+                </Pressable>
+              )}
             </View>
-            <input
-              className="cota-range"
-              type="range"
-              min={0}
-              max={frame.n - 1}
-              step={1}
-              value={sliderValue}
-              aria-label={t("onDate")}
-              aria-valuetext={dfmt(dt, lang, { day: "numeric", month: "long", year: "numeric" })}
-              onChange={(e) => {
-                setPlaying(false);
-                setDay(Number(e.target.value) - frame.past);
-              }}
-            />
-            <View style={st.ticks} pointerEvents="none">
-              {ticks.map((tk) => (
-                <Text key={tk.i} style={[st.tick, { left: `${(100 * tk.i) / (frame.n - 1)}%` }]}>
-                  {dfmt(tk.date, lang, { month: "short" })}
-                </Text>
-              ))}
-              <View style={[st.todayTick, { left: `${(100 * frame.past) / (frame.n - 1)}%` }]} />
-            </View>
+            {singleDay ? (
+              <Text style={st.dsub}>{t("singleDay")}</Text>
+            ) : (
+              <input
+                className="cota-range"
+                type="range"
+                min={0}
+                max={frame.n - 1}
+                step={1}
+                value={sliderValue}
+                aria-label={t("onDate")}
+                aria-valuetext={dfmt(dt, lang, { day: "numeric", month: "long", year: "numeric" })}
+                onChange={(e) => {
+                  setPlaying(false);
+                  setDay(Number(e.target.value) - frame.past);
+                }}
+              />
+            )}
+            {!singleDay ? (
+              <View style={st.ticks} pointerEvents="none">
+                {ticks.map((tk) => (
+                  <Text key={tk.i} style={[st.tick, { left: `${(100 * tk.i) / (frame.n - 1)}%` }]}>
+                    {dfmt(tk.date, lang, { month: "short" })}
+                  </Text>
+                ))}
+                <View style={[st.todayTick, { left: `${(100 * (replay ? replay.ev.peak_day : frame.past)) / (frame.n - 1)}%` }]} />
+              </View>
+            ) : null}
             <View style={st.legend}>
               {LEGEND.map((l) => (
                 <View key={l.key} style={st.legendItem}>
@@ -354,6 +461,12 @@ export default function MapScreen() {
                 <View style={[st.swatch, { backgroundColor: "#facc15", borderWidth: showPond ? 2 : 0, borderColor: colors.ink }]} />
                 <Text style={[st.legendText, showPond && { color: colors.ink, fontWeight: "600" }]}>{t("lgPond")}</Text>
               </Pressable>
+              {compare ? (
+                <Pressable accessibilityRole="button" accessibilityLabel={t("compareOff")} onPress={() => setCompareId(null)} style={st.legendItem}>
+                  <View style={[st.swatch, st.hatch]} />
+                  <Text style={[st.legendText, { color: colors.red, fontWeight: "600" }]}>{t("lgCompare", { year: compare.ev.year })} ×</Text>
+                </Pressable>
+              ) : null}
             </View>
             <Text style={st.attrib} numberOfLines={2}>{ATTRIBUTION_TEXT}</Text>
           </View>
@@ -370,6 +483,7 @@ const st = StyleSheet.create({
   top: { position: "absolute", zIndex: 10, top: 8, left: 8, right: 8, flexDirection: "row", alignItems: "flex-start", gap: 8, maxWidth: 1100, alignSelf: "center", width: "auto" },
   card: { backgroundColor: "rgba(255,255,255,0.95)", borderRadius: 14, shadowColor: "#000", shadowOpacity: 0.25, shadowRadius: 12, shadowOffset: { width: 0, height: 4 } },
   title: { flex: 1, maxWidth: 420, paddingHorizontal: 12, paddingVertical: 9, gap: 3 },
+  titleReplay: { borderWidth: 2, borderColor: colors.red },
   h1: { fontSize: 16, fontWeight: "700", color: colors.ink, lineHeight: 19 },
   sub: { fontSize: 12, color: colors.muted, lineHeight: 15 },
   rowWrap: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 4, alignItems: "center" },
@@ -380,6 +494,7 @@ const st = StyleSheet.create({
   segOn: { backgroundColor: colors.teal },
   segText: { fontSize: 12.5, color: colors.ink },
   pill: { borderWidth: 1, borderColor: colors.line, backgroundColor: colors.chip, borderRadius: 999, paddingHorizontal: 10, minHeight: 34, justifyContent: "center" },
+  pillOn: { backgroundColor: colors.teal, borderColor: colors.teal },
   pillText: { fontSize: 12.5, color: colors.ink },
   bottom: { position: "absolute", zIndex: 10, left: 8, right: 8, bottom: 8, maxWidth: 760, width: "auto", alignSelf: "center" },
   time: { paddingHorizontal: 11, paddingTop: 9, paddingBottom: 7, gap: 4 },
@@ -393,6 +508,7 @@ const st = StyleSheet.create({
   legend: { flexDirection: "row", flexWrap: "wrap", gap: 2, columnGap: 12, marginTop: 2 },
   legendItem: { flexDirection: "row", alignItems: "center", gap: 5, minHeight: 22 },
   swatch: { width: 12, height: 12, borderRadius: 3 },
+  hatch: { backgroundColor: "rgba(220,38,38,0.25)", borderWidth: 1.5, borderColor: colors.red },
   legendText: { fontSize: 12, color: colors.muted },
   attrib: { fontSize: 10, color: colors.muted, lineHeight: 12, marginTop: 2 },
 });
