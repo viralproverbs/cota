@@ -246,7 +246,7 @@ Decisions made while building (additions to section 6):
 Not done in Milestone 1 and why:
 
 - **Staging deploy to Cloudflare Pages** and the **Supabase project**: both need your account decisions (questions 1 and 2) and I do not create accounts or spend without asking. Everything is ready: the Pages build is `npm ci && npm run export:web`, output `apps/app/dist`; the database is one `seed.py --run-dir` away once a project exists.
-- **Push to GitHub**: not done, same reason (question 2). Three local commits on `m1-foundation`.
+- **Push to GitHub**: not done, same reason (question 2). Local commits on `m1-foundation`, nothing pushed.
 - **Lint**: `expo lint` is not configured yet; type-check and tests run. Added to Milestone 2's first step.
 
 ## 9. Risks I want you to know about now
