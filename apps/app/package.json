@@ -11,7 +11,8 @@
     "export:web": "expo export --platform web",
     "typecheck": "tsc --noEmit",
     "lint": "expo lint",
-    "data:sync": "node scripts/sync-data.mjs"
+    "data:sync": "node scripts/sync-data.mjs",
+    "test": "vitest run"
   },
   "dependencies": {
     "@cota/data": "*",
