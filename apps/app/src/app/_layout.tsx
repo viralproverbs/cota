@@ -12,7 +12,10 @@ function Root() {
       <Stack.Screen name="river/[id]" options={{ title: t("gauge") }} />
       <Stack.Screen name="more/help" options={{ title: t("help") }} />
       <Stack.Screen name="more/about" options={{ title: t("about") }} />
+      <Stack.Screen name="more/privacy" options={{ title: t("aboutPrivacy") }} />
       <Stack.Screen name="more/get-around" options={{ title: t("getAround") }} />
+      <Stack.Screen name="more/admin" options={{ title: t("adminTitle") }} />
+      <Stack.Screen name="more/report" options={{ title: t("reportTitle") }} />
     </Stack>
   );
 }

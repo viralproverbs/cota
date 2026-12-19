@@ -123,7 +123,7 @@ function GaugeRow({ g, change, onPress }: { g: MapGauge; change: number | null; 
       right={
         <View style={{ alignItems: "flex-end" }}>
           <Text style={[styles.level, above && { color: colors.red }]}>{fmtNum(g.today, 2, lang)} m</Text>
-          {change != null ? <Text style={[styles.change, { color: trend(change) === "rising" ? colors.orange : trend(change) === "falling" ? colors.blue : colors.muted }]}>{signed(change, 2, lang)} m · {t(trend(change))}</Text> : null}
+          {change != null ? <Text style={[styles.change, { color: trend(change) === "rising" ? colors.orangeText : trend(change) === "falling" ? colors.blue : colors.muted }]}>{signed(change, 2, lang)} m · {t(trend(change))}</Text> : null}
           {above ? <Text style={{ fontSize: 11, color: colors.red }}>{t("aboveRecord")}</Text> : null}
         </View>
       }

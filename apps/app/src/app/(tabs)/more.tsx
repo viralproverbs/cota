@@ -1,4 +1,3 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
 import Constants from "expo-constants";
 import { useRouter } from "expo-router";
 import React from "react";
@@ -11,13 +10,15 @@ import { colors } from "@/lib/theme";
 export default function MoreScreen() {
   const { t, lang, setLang } = useLang();
   const router = useRouter();
-  const chevron = <Ionicons name="chevron-forward" size={20} color={colors.muted} />;
+  const chevron = <Text style={{ fontSize: 22, color: colors.muted, lineHeight: 24 }} accessibilityElementsHidden>{"\u203A"}</Text>;
   return (
     <Screen title={t("tabMore")}>
       <Card style={{ padding: 0, gap: 0 }}>
         <ListItem title={t("getAround")} right={chevron} onPress={() => router.push("/more/get-around")} />
+        <ListItem title={t("makeReport")} right={chevron} onPress={() => router.push("/more/report")} />
         <ListItem title={t("help")} right={chevron} onPress={() => router.push("/more/help")} />
         <ListItem title={t("about")} right={chevron} onPress={() => router.push("/more/about")} />
+        <ListItem title={t("aboutPrivacy")} right={chevron} onPress={() => router.push("/more/privacy")} />
       </Card>
       <Card>
         <H2>{t("language")}</H2>
