@@ -2,7 +2,7 @@
 import { useRouter } from "expo-router";
 import React from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import type { MapForecast, MapGauge, ReplayEvent, ScenarioId } from "@cota/data";
+import type { MapForecast, MapGauge, ReplayEvent, SatIndex, SatValidation, ScenarioId } from "@cota/data";
 import { fmtNum, type Lang } from "@cota/i18n";
 import { Q, CODE_NEVER, CODE_RIVER, spotInfo, zeroAt } from "@cota/engine";
 import { NotOfficial, P } from "@/components/ui";
@@ -11,12 +11,13 @@ import { colors, radius, space } from "@/lib/theme";
 import type { FloodSample } from "@/map/types";
 import { type Band, type Frame, type ReplayStages, type Stages, confidenceAt, dateOf, nearestGauge } from "./levels";
 import { peakDate } from "./replay/ReplayPicker";
-import { allSatChecks, satCheckFor } from "./replay/satellite";
+import { allSatChecks, platformName, satCheckFor } from "./replay/satellite";
+import type { SatAtPoint } from "./useSat";
 import { type PastPeak, deepestPastAt } from "./replay/useReplays";
 
 /** Shown under the legend and in the About sheet; replaces MapLibre's attribution control, which overlapped the cards. */
 export const ATTRIBUTION_TEXT =
-  "© OpenStreetMap contributors · OpenFreeMap · OpenMapTiles · Terreno: FABDEM v1-2, Univ. of Bristol (CC BY-NC-SA 4.0) · Escalas: DMH Paraguay · Agua: JRC Global Surface Water";
+  "© OpenStreetMap contributors · OpenFreeMap · OpenMapTiles · Terreno: FABDEM v1-2, Univ. of Bristol (CC BY-NC-SA 4.0) · Escalas: DMH Paraguay · Agua: JRC Global Surface Water · Copernicus Sentinel-1/-2 (ESA), vía Microsoft Planetary Computer";
 
 export type SheetState =
   | { kind: "gauge"; id: string }
@@ -129,30 +130,51 @@ export function GaugeSheet({ g, f, frame, stages, day, scen, scenName, band, rep
   );
 }
 
-/** The satellite sentence for the reach a bin belongs to, when the check saw real water there. */
-function satLine(f: MapForecast, chBin: number, t: ReturnType<typeof useLang>["t"], lang: Lang): string | null {
+/** The satellite sentence for the reach a bin belongs to, when the check saw real water there (live run first). */
+function satLine(f: MapForecast, chBin: number, t: ReturnType<typeof useLang>["t"], lang: Lang, live: SatValidation | null): string | null {
   const near = nearestGauge(f.gauges, chBin * 10);
-  const c = satCheckFor(near.id);
+  const c = satCheckFor(near.id, live);
   if (!c) return null;
-  return t("satCheck", { date: dfmt(new Date(c.date + "T12:00:00"), lang, { day: "numeric", month: "short", year: "numeric" }), pct: Math.round(c.hit_rate * 100), gauge: near.name });
+  return t("satCheckLive", {
+    platform: platformName(c.platform),
+    date: dfmt(new Date(c.date + "T12:00:00"), lang, { day: "numeric", month: "short", year: "numeric" }),
+    pct: Math.round(c.hit_rate * 100),
+    gauge: near.name,
+  });
 }
 
-export function SpotSheet({ lng, lat, sample, f, frame, stages, day, scen, band, replay, compare, pastPeaks, onClose }: {
+/** Short date of a satellite pass, as the legend and cards show it ("19 dic."). */
+export function satDate(date: string, lang: Lang): string {
+  return dfmt(new Date(date + "T12:00:00"), lang, { day: "numeric", month: "short" });
+}
+
+export function SpotSheet({ lng, lat, sample, f, frame, stages, day, scen, band, replay, compare, pastPeaks, satHere, satLive, onClose }: {
   lng: number; lat: number; sample: FloodSample | null; f: MapForecast; frame: Frame; stages: Stages; day: number; scen: ScenarioId; band: Band;
-  replay: Replay | null; compare: Replay | null; pastPeaks: PastPeak[] | null; onClose: () => void;
+  replay: Replay | null; compare: Replay | null; pastPeaks: PastPeak[] | null;
+  /** what the satellite layer says at this point (null: layer off, replay, or no loaded cell here) */
+  satHere: SatAtPoint | null;
+  satLive: SatValidation | null;
+  onClose: () => void;
 }) {
   const { t, lang } = useLang();
   const lines: string[] = [];
   const past: string[] = [];
   let conf: "high" | "medium" | "low" | null = null;
   let sat: string | null = null;
+  let mapWetToday: boolean | null = null; // what the map draws here today, to compare with the satellite pass
   if (!sample) lines.push(t("spotHigh"));
   else {
     const zero = zeroAt(sample.chBin * 10, f.gauges);
     const stageAt = replay ? (d: number) => replay.stages.at(d) : (d: number) => stages.at(d, scen, band);
     const info = spotInfo(sample.code, sample.ground, sample.chBin, sample.pond, stageAt, frame.future + 1, day, zero);
-    conf = confidenceAt(f.gauges, sample.chBin);
-    sat = satLine(f, sample.chBin, t, lang);
+    const near0 = nearestGauge(f.gauges, sample.chBin * 10);
+    const liveConf = satLive?.reaches.find((r) => r.area === near0.id)?.confidence ?? null;
+    conf = liveConf ?? confidenceAt(f.gauges, sample.chBin);
+    sat = satLine(f, sample.chBin, t, lang, satLive);
+    if (!replay) {
+      const today = spotInfo(sample.code, sample.ground, sample.chBin, sample.pond, (d: number) => stages.at(d, scen, band), 1, 0, zero);
+      mapWetToday = today === "river" ? true : today === "high" ? false : today.depthOn != null ? today.depthOn >= 0 : null;
+    }
     if (info === "river") lines.push(t("spotRiver"));
     else if (info === "high") lines.push(t("spotHigh"));
     else {
@@ -197,6 +219,10 @@ export function SpotSheet({ lng, lat, sample, f, frame, stages, day, scen, band,
       {past.map((l, i) => (
         <P key={`p${i}`}>{l}</P>
       ))}
+      {satHere && !replay ? (
+        <P>{t(satHere.water ? "satSawWater" : "satSawDry", { date: satDate(satHere.date, lang), platform: platformName(satHere.platform) })}</P>
+      ) : null}
+      {satHere && !replay && mapWetToday != null && mapWetToday !== satHere.water ? <P>{t("satMismatch")}</P> : null}
       {conf ? <P muted>{t(conf === "high" ? "confHigh" : conf === "medium" ? "confMedium" : "confLow")}</P> : null}
       {sat ? <P muted>{sat}</P> : null}
       <Text style={s.muted}>{t("notOfficialShort")}</Text>
@@ -204,9 +230,10 @@ export function SpotSheet({ lng, lat, sample, f, frame, stages, day, scen, band,
   );
 }
 
-export function AboutSheet({ f, onClose }: { f: MapForecast | null; onClose: () => void }) {
+export function AboutSheet({ f, satLive, satIndex, onClose }: { f: MapForecast | null; satLive: SatValidation | null; satIndex: SatIndex | null; onClose: () => void }) {
   const { t, lang } = useLang();
-  const checks = allSatChecks();
+  const checks = allSatChecks(satLive);
+  const anyLive = checks.some((c) => c.live);
   const name = (id: string) => f?.gauges.find((g) => g.id === id)?.name ?? id;
   return (
     <Sheet title={t("how")} onClose={onClose}>
@@ -216,17 +243,20 @@ export function AboutSheet({ f, onClose }: { f: MapForecast | null; onClose: () 
       <Text style={s.h3}>{t("aboutLimits")}</Text>
       <P>{t("aboutLimitsText")}</P>
       <Text style={s.h3}>{t("satTitle")}</Text>
-      <P muted>{t("satNote")}</P>
+      {satIndex ? <P muted>{lang === "en" ? satIndex.method.en : satIndex.method.es}</P> : null}
+      <P muted>{anyLive ? t("satNoteLive") : t("satNote")}</P>
       <View style={s.satGrid}>
         {checks.map((c) => (
           <View key={c.gauge} style={s.satCell}>
             <Text style={s.satPct}>{Math.round(c.hit_rate * 100)} %</Text>
             <Text style={s.kvLabel}>
-              {name(c.gauge)} · {dfmt(new Date(c.date + "T12:00:00"), lang, { day: "numeric", month: "short" })}
+              {name(c.gauge)} · {platformName(c.platform)}, {c.live ? satDate(c.date, lang) : dfmt(new Date(c.date + "T12:00:00"), lang, { day: "numeric", month: "short", year: "numeric" })}
             </Text>
+            <Text style={s.kvLabel}>{t("satCsi", { v: fmtNum(c.csi, 2, lang) })}</Text>
           </View>
         ))}
       </View>
+      {checks.some((c) => !c.live) && anyLive ? <Text style={s.muted}>{t("satSeedFallback")}</Text> : null}
       <Text style={s.h3}>{t("aboutSources")}</Text>
       <P muted>{t("aboutSourcesText")}</P>
       <Text style={s.muted}>{ATTRIBUTION_TEXT}</Text>

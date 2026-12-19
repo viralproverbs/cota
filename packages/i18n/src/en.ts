@@ -345,6 +345,18 @@ const en: Record<keyof typeof es, string> = {
   adminInputsTitle: "Adjust the model's inputs",
   adminInputsText: "Forecast rain, the Paraná at Corrientes, El Niño and the Pantanal are adjusted from a form in GitHub Actions. It changes only what you fill in, records who changed it and starts a new model run.",
   adminInputsOpen: "Open the form",
+  // satellite water
+  lgSat: "Water seen by satellite · {date}",
+  lgSatNoDate: "Water seen by satellite",
+  satSawWater: "The satellite saw water here on {date} ({platform}).",
+  satSawDry: "The satellite saw no water here on {date} ({platform}).",
+  satMismatch: "The map and the satellite disagree here: treat the map with care at this spot.",
+  satCheckLive: "Checked against {platform} ({date}): the map covers {pct} % of the water seen near {gauge}.",
+  satNoteLive: "Share of the water seen by satellite that the map also shows, by area, and the overall agreement (CSI):",
+  satCsi: "agreement {v}",
+  satLayerTitle: "Water seen by satellite",
+  satLayerHint: "Water {platform} saw on {date}, in light blue. The blue is Cota's model.",
+  satSeedFallback: "Areas without a recent pass show the reference Sentinel-2 check, with its date.",
 };
 
 export default en;

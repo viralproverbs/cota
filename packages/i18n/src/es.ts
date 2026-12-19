@@ -354,6 +354,18 @@ const es = {
   adminInputsTitle: "Ajustar los insumos del modelo",
   adminInputsText: "La lluvia prevista, el Paraná en Corrientes, El Niño y el Pantanal se ajustan desde un formulario en GitHub Actions. Solo cambia lo que completes, deja constancia de quién lo cambió y lanza una corrida nueva del modelo.",
   adminInputsOpen: "Abrir el formulario",
+  // satellite water
+  lgSat: "Agua vista por satélite · {date}",
+  lgSatNoDate: "Agua vista por satélite",
+  satSawWater: "El satélite vio agua acá el {date} ({platform}).",
+  satSawDry: "El satélite no vio agua acá el {date} ({platform}).",
+  satMismatch: "El mapa y el satélite no coinciden acá: tomá el mapa con cuidado en este punto.",
+  satCheckLive: "Verificado con {platform} ({date}): el mapa cubre el {pct} % del agua vista cerca de {gauge}.",
+  satNoteLive: "Parte del agua vista por satélite que el mapa también muestra, por zona, y el acierto general (CSI):",
+  satCsi: "acierto {v}",
+  satLayerTitle: "Agua vista por satélite",
+  satLayerHint: "Agua que vio {platform} el {date}, en celeste. El azul es el modelo de Cota.",
+  satSeedFallback: "Las zonas sin pasada reciente muestran la verificación de referencia con Sentinel-2, con su fecha.",
 } as const;
 
 export default es;

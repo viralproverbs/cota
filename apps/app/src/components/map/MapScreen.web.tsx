@@ -19,13 +19,16 @@ import { colors, space } from "@/lib/theme";
 import { FLOOD_TILE_URL, type FloodLayerApi } from "@/map/types";
 import { createFloodLayer } from "./flood";
 import { attachReportsLayer, type ReportsLayerHandle } from "./ReportsLayer";
+import { SAT_FILL, SAT_LINE, attachSatLayer, type SatLayerHandle } from "./SatLayer";
+import { useSat } from "./useSat";
 import { HAS_BACKEND } from "@/lib/env";
 import { listReports } from "@/lib/api";
 import { type Band, BANDS, ReplayStages, Stages, dateOf, frameOf, monthTicks, replayFrame } from "./levels";
 import { injectMapCss } from "./mapCss";
 import { ReplayPicker, peakDate } from "./replay/ReplayPicker";
 import { usePastPeaks, useReplayEvent, useReplayIndex } from "./replay/useReplays";
-import { ATTRIBUTION_TEXT, AboutSheet, GaugeSheet, type Replay, type SheetState, SpotSheet, dfmt } from "./Sheets";
+import { ATTRIBUTION_TEXT, AboutSheet, GaugeSheet, type Replay, type SheetState, SpotSheet, dfmt, satDate } from "./Sheets";
+import { platformName } from "./replay/satellite";
 
 const SCENARIOS: ScenarioId[] = ["ALL", "A", "B", "C", "D"];
 const SPEEDS = [1, 3, 7];
@@ -38,6 +41,15 @@ const LEGEND = [
   { key: "lgDeep", color: "#1d4ed8" },
   { key: "lgCut", color: "#a855f7" },
 ] as const;
+
+const SAT_KEY = "cota:sat";
+function savedSatOn(): boolean {
+  try {
+    return typeof localStorage !== "undefined" && localStorage.getItem(SAT_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
 
 function reducedMotion(): boolean {
   return typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -72,6 +84,17 @@ export default function MapScreen() {
   const [sel, setSel] = useState("asuncion");
   const [sheet, setSheet] = useState<SheetState>(null);
   const [ready, setReady] = useState(false);
+  // satellite water layer: off on first open, the choice is remembered
+  const [satOn, setSatOnState] = useState<boolean>(savedSatOn);
+  const setSatOn = (on: boolean) => {
+    setSatOnState(on);
+    try {
+      localStorage.setItem(SAT_KEY, on ? "1" : "0");
+    } catch {
+      /* private mode: keep it for this visit */
+    }
+  };
+  const [satView, setSatView] = useState<{ date: string; platform: "sentinel-1" | "sentinel-2" } | null>(null);
 
   // ---- past floods: the replay comes from the URL (?event=1983), so a link opens straight into it
   const index = useReplayIndex();
@@ -89,6 +112,9 @@ export default function MapScreen() {
     else router.replace("/");
   };
   const pastPeaks = usePastPeaks(index, sheet?.kind === "spot");
+  // a satellite pass from this week says nothing about a past flood: the layer is hidden in replays
+  const satShown = satOn && !replayId;
+  const sat = useSat(satShown);
 
   const liveFrame = useMemo(() => (f ? frameOf(f, r) : null), [f, r]);
   const stages = useMemo(() => (f ? new Stages(f, r) : null), [f, r]);
@@ -111,6 +137,8 @@ export default function MapScreen() {
   const mapRef = useRef<MLMap | null>(null);
   const layerRef = useRef<FloodLayerApi | null>(null);
   const reportsRef = useRef<ReportsLayerHandle | null>(null);
+  const satRef = useRef<SatLayerHandle | null>(null);
+  const satRefresh = useRef<() => void>(() => undefined);
   const markersRef = useRef<Map<string, { marker: Marker; el: HTMLDivElement; level: HTMLElement }>>(new Map());
   const stateRef = useRef({ sel, setSheet });
   useEffect(() => {
@@ -152,6 +180,14 @@ export default function MapScreen() {
       const layer = createFloodLayer({ indexUrl: `${FLOOD_TILE_URL}/index.json`, tileUrl: (z, x, y) => `${FLOOD_TILE_URL}/${z}/${x}/${y}.png` });
       map.addLayer(layer, firstSymbol);
       layerRef.current = layer;
+
+      // satellite water: added after the flood overlay, so it draws above it and below the labels
+      satRef.current = attachSatLayer(map, firstSymbol);
+      let satTimer: ReturnType<typeof setTimeout> | null = null;
+      map.on("moveend", () => {
+        if (satTimer) clearTimeout(satTimer);
+        satTimer = setTimeout(() => satRefresh.current(), 300);
+      });
 
       // community reports (milestone 7): drawn above the flood overlay, refreshed per viewport when the backend exists
       if (HAS_BACKEND) {
@@ -209,6 +245,7 @@ export default function MapScreen() {
     });
 
     return () => {
+      satRef.current = null;
       layerRef.current?.dispose();
       layerRef.current = null;
       markers.forEach((m) => m.marker.remove());
@@ -250,6 +287,33 @@ export default function MapScreen() {
     const peak = compare.stages.peak;
     layerRef.current?.setCompare(buildColors(peak, peak, true));
   }, [compare, ready]);
+
+  // ---- satellite water: show/hide, and load the cells on screen (on toggle and on every moveend)
+  const { cellsInView, loadCells, index: satIndex } = sat;
+  useEffect(() => {
+    const layer = satRef.current;
+    const map = mapRef.current;
+    if (!ready || !layer || !map) return;
+    layer.setVisible(satShown);
+    if (!satShown) {
+      satRefresh.current = () => undefined;
+      return;
+    }
+    let alive = true;
+    satRefresh.current = () => {
+      const b = map.getBounds();
+      const cells = cellsInView({ west: b.getWest(), south: b.getSouth(), east: b.getEast(), north: b.getNorth() });
+      const newest = [...cells].sort((a, c) => c.date.localeCompare(a.date))[0];
+      setSatView(newest ? { date: newest.date, platform: newest.platform } : null);
+      loadCells(cells).then((data) => {
+        if (alive) satRef.current?.setCells(data);
+      });
+    };
+    satRefresh.current();
+    return () => {
+      alive = false;
+    };
+  }, [ready, satShown, satIndex, cellsInView, loadCells]);
 
   // ---- play
   useEffect(() => {
@@ -388,9 +452,25 @@ export default function MapScreen() {
         {sheet?.kind === "gauge" && f.gauges.find((g) => g.id === sheet.id) ? (
           <GaugeSheet g={f.gauges.find((g) => g.id === sheet.id)!} f={f} frame={frame} stages={stages} day={day} scen={scen} scenName={scenName(scen)} band={band} replay={replay} onClose={() => setSheet(null)} />
         ) : sheet?.kind === "spot" ? (
-          <SpotSheet lng={sheet.lng} lat={sheet.lat} sample={sheet.sample} f={f} frame={frame} stages={stages} day={day} scen={scen} band={band} replay={replay} compare={compare} pastPeaks={pastPeaks} onClose={() => setSheet(null)} />
+          <SpotSheet
+            lng={sheet.lng}
+            lat={sheet.lat}
+            sample={sheet.sample}
+            f={f}
+            frame={frame}
+            stages={stages}
+            day={day}
+            scen={scen}
+            band={band}
+            replay={replay}
+            compare={compare}
+            pastPeaks={pastPeaks}
+            satHere={satShown ? sat.atPoint(sheet.lng, sheet.lat) : null}
+            satLive={sat.validation}
+            onClose={() => setSheet(null)}
+          />
         ) : sheet?.kind === "about" ? (
-          <AboutSheet f={f} onClose={() => setSheet(null)} />
+          <AboutSheet f={f} satLive={sat.validation} satIndex={sat.index} onClose={() => setSheet(null)} />
         ) : sheet?.kind === "replays" && index ? (
           <ReplayPicker rows={index} replayId={replayId} compareId={compareId} onReplay={chooseReplay} onCompare={(id) => setCompareId(id)} onClose={() => setSheet(null)} />
         ) : (
@@ -461,6 +541,20 @@ export default function MapScreen() {
                 <View style={[st.swatch, { backgroundColor: "#facc15", borderWidth: showPond ? 2 : 0, borderColor: colors.ink }]} />
                 <Text style={[st.legendText, showPond && { color: colors.ink, fontWeight: "600" }]}>{t("lgPond")}</Text>
               </Pressable>
+              {!replay ? (
+                <Pressable
+                  accessibilityRole="checkbox"
+                  accessibilityState={{ checked: satOn }}
+                  accessibilityHint={satView ? t("satLayerHint", { platform: platformName(satView.platform), date: satDate(satView.date, lang) }) : undefined}
+                  onPress={() => setSatOn(!satOn)}
+                  style={st.legendItem}
+                >
+                  <View style={[st.swatch, { backgroundColor: SAT_FILL, opacity: satOn ? 0.9 : 0.45, borderWidth: satOn ? 2 : 1, borderColor: satOn ? colors.ink : SAT_LINE }]} />
+                  <Text style={[st.legendText, satOn && { color: colors.ink, fontWeight: "600" }]}>
+                    {satOn && satView ? t("lgSat", { date: satDate(satView.date, lang) }) : t("lgSatNoDate")}
+                  </Text>
+                </Pressable>
+              ) : null}
               {compare ? (
                 <Pressable accessibilityRole="button" accessibilityLabel={t("compareOff")} onPress={() => setCompareId(null)} style={st.legendItem}>
                   <View style={[st.swatch, st.hatch]} />

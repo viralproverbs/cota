@@ -155,7 +155,7 @@ export function Icon({ name, size = 20, color = "#0f1d1f" }: IconProps) {
       break;
   }
   return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" accessibilityElementsHidden importantForAccessibility="no">
+    <Svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
       {body}
     </Svg>
   );
