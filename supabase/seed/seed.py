@@ -138,14 +138,26 @@ def seed_run(cur, run_dir: Path):
     return run_id, len(fc["daily"])
 
 
+def dotenv_url():
+    """DATABASE_URL from supabase/.env (gitignored) so the connection string never goes through a chat or shell history."""
+    env = Path(__file__).resolve().parents[1] / ".env"
+    if not env.exists():
+        return None
+    for line in env.read_text().splitlines():
+        line = line.strip()
+        if line.startswith("DATABASE_URL="):
+            return line.split("=", 1)[1].strip().strip('"').strip("'") or None
+    return None
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--run-dir", help="pipeline output folder (run.json, stations_forecast.json, en/scenarios.json)")
     ap.add_argument("--migrate", action="store_true", help="apply supabase/migrations/*.sql first (local test databases)")
-    ap.add_argument("--url", default=os.environ.get("DATABASE_URL"))
+    ap.add_argument("--url", default=os.environ.get("DATABASE_URL") or dotenv_url())
     a = ap.parse_args(argv)
     if not a.url:
-        sys.exit("set DATABASE_URL or pass --url")
+        sys.exit("set DATABASE_URL, put it in supabase/.env, or pass --url")
     with psycopg.connect(a.url) as conn:
         with conn.cursor() as cur:
             if a.migrate:
