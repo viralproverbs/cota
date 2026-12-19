@@ -16,14 +16,6 @@ from cota_pipeline.run_all import run
 SEED_OUT = SEED_DIR / "data" / "model_output"
 
 
-@pytest.fixture(scope="session")
-def seed_run(tmp_path_factory):
-    out = tmp_path_factory.mktemp("run")
-    long = long_from_wide(load_wide_csv(SEED_DIR / "data" / "gauges" / "stations_daily.csv"), "dmh")
-    summ = run(long, str(out), inputs_dir=SEED_DIR / "pipeline")
-    return out, summ
-
-
 def test_headline_numbers(seed_run):
     _, s = seed_run
     assert s["run_date"] == "2026-12-18"

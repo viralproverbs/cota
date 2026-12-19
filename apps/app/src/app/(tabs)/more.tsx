@@ -26,7 +26,7 @@ export default function MoreScreen() {
             <Chip key={l} label={LANG_NAMES[l]} selected={lang === l} onPress={() => setLang(l)} />
           ))}
         </Row>
-        {lang === "gn" ? <P muted>Guaraní: ñe'ẽ oñehesa'ỹijóva mboyve ojehecha castellano-pe. (Las frases aún no revisadas se muestran en español.)</P> : null}
+        {lang === "gn" ? <P muted>{"Guaraní: ñe'ẽ oñehesa'ỹijóva mboyve ojehecha castellano-pe. (Las frases aún no revisadas se muestran en español.)"}</P> : null}
       </Card>
       <NotOfficial />
       <Text style={{ color: colors.muted, fontSize: 12, textAlign: "center" }}>{t("version", { v: Constants.expoConfig?.version ?? "dev" })}</Text>

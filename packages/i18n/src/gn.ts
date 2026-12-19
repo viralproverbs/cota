@@ -17,6 +17,11 @@ const gn: Partial<Record<keyof typeof es, GnEntry>> = {
   today: { text: "Ko ára", reviewed: false },
   loading: { text: "Oñemyanyhẽ…", reviewed: false },
   emergency: { text: "Emergencia: 911", reviewed: false },
+  gauges: { text: "Ysyry ra'ãha", reviewed: false },
+  rising: { text: "ojupi", reviewed: false },
+  falling: { text: "oguejy", reviewed: false },
+  steady: { text: "opyta", reviewed: false },
+  forecast: { text: "Ñeha'ãrõ", reviewed: false },
 };
 
 export default gn;

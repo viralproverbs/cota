@@ -9,6 +9,7 @@ function Root() {
   return (
     <Stack screenOptions={{ headerTintColor: "#fff", headerStyle: { backgroundColor: colors.teal }, headerTitleStyle: { fontWeight: "600" } }}>
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack.Screen name="river/[id]" options={{ title: t("gauge") }} />
       <Stack.Screen name="more/help" options={{ title: t("help") }} />
       <Stack.Screen name="more/about" options={{ title: t("about") }} />
       <Stack.Screen name="more/get-around" options={{ title: t("getAround") }} />

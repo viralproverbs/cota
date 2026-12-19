@@ -17,18 +17,30 @@ export interface Remote<T> {
   loading: boolean;
 }
 
+interface Slot<T> {
+  path: string | null; // which request this state belongs to
+  data: T | null;
+  stale: boolean;
+  error: string | null;
+}
+
 export function useJson<T>(path: string | null): Remote<T> {
-  const [state, setState] = useState<Remote<T>>({ data: null, stale: false, error: null, loading: !!path });
+  const [slot, setSlot] = useState<Slot<T>>({ path: null, data: null, stale: false, error: null });
   useEffect(() => {
     if (!path) return;
     let alive = true;
-    setState((s) => ({ ...s, loading: true }));
     loadJson<T>(path)
-      .then((r: Loaded<T>) => alive && setState({ data: r.data, stale: r.stale, error: null, loading: false }))
-      .catch((e: Error) => alive && setState({ data: null, stale: false, error: e.message, loading: false }));
+      .then((r: Loaded<T>) => alive && setSlot({ path, data: r.data, stale: r.stale, error: null }))
+      .catch((e: Error) => alive && setSlot({ path, data: null, stale: false, error: e.message }));
     return () => {
       alive = false;
     };
   }, [path]);
-  return state;
+  const current = slot.path === path;
+  return {
+    data: current ? slot.data : null,
+    stale: current ? slot.stale : false,
+    error: current ? slot.error : null,
+    loading: !!path && !current,
+  };
 }

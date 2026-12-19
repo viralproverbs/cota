@@ -6,7 +6,13 @@ import { useLang } from "@/lib/lang";
 import { colors } from "@/lib/theme";
 
 type IconName = React.ComponentProps<typeof Ionicons>["name"];
-const icon = (name: IconName) => ({ color, size }: { color: ColorValue; size: number }) => <Ionicons name={name} color={String(color)} size={size} />;
+function icon(name: IconName) {
+  function TabIcon({ color, size }: { color: ColorValue; size: number }) {
+    return <Ionicons name={name} color={String(color)} size={size} />;
+  }
+  TabIcon.displayName = `TabIcon(${name})`;
+  return TabIcon;
+}
 
 export default function TabsLayout() {
   const { t } = useLang();

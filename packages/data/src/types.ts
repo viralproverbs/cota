@@ -148,3 +148,35 @@ export interface BandRow {
   p50: number;
   p90: number;
 }
+
+/** readings/6m.json: the last six months of daily levels per station, null where there is no reading. */
+export interface Recent {
+  start: string;
+  days: number;
+  filled_gaps_up_to_days: number;
+  gauges: Record<string, (number | null)[]>;
+}
+
+/** history/asuncion_seasons.json: Asunción by day of the flood season (day 0 = 1 September). */
+export interface SeasonPast {
+  season: number; // year the season ends in (1983 = Sep 1982 to Aug 1983)
+  peak_m: number | null;
+  peak_date: string | null;
+  minor: boolean;
+  method: string;
+  v: (number | null)[];
+}
+export interface Seasons {
+  gauge: string;
+  season_start: string;
+  days: number;
+  record_m: number;
+  record_date: string | null;
+  current: {
+    season: number;
+    start: string;
+    obs: (number | null)[];
+    forecast: { from: number; p10: number[]; p50: number[]; p90: number[] };
+  };
+  past: SeasonPast[];
+}

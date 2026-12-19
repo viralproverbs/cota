@@ -5,7 +5,7 @@
  * Offline: every successful fetch is kept in a small key-value store (localStorage on web, AsyncStorage on
  * native, injected by the app) and served back when the network fails, marked stale.
  */
-import type { Dataset, MapForecast, Summary } from "./types";
+import type { Dataset, MapForecast, Recent, Seasons, Summary } from "./types";
 
 export * from "./types";
 
@@ -62,5 +62,7 @@ export async function loadJson<T>(path: string, opts: { maxAgeMs?: number } = {}
 export const latest = {
   summary: () => loadJson<Summary>("latest/summary.json"),
   mapForecast: () => loadJson<MapForecast>("latest/map/forecast.json"),
+  recent: () => loadJson<Recent>("latest/readings/6m.json"),
+  seasons: () => loadJson<Seasons>("latest/history/asuncion_seasons.json"),
   dataset: <T>(lang: "es" | "en", name: string) => loadJson<Dataset<T>>(`latest/${lang}/${name}.json`),
 };
