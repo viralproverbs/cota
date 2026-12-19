@@ -17,6 +17,8 @@ if [ ! -f pipeline/out/run.json ]; then
   .venv/bin/cota-run --readings cota-seed/data/gauges/stations_daily.csv --inputs cota-seed/pipeline --out pipeline/out >/dev/null
 fi
 .venv/bin/python supabase/seed/seed.py --migrate --run-dir pipeline/out --url "$URL"
+# a second run must be a no-op for the schema and an upsert for the data (the production workflow is re-runnable)
+.venv/bin/python supabase/seed/seed.py --migrate --run-dir pipeline/out --url "$URL" >/dev/null
 "$PG/psql" -h /tmp -p "$PORT" -U postgres -d cota_test -v ON_ERROR_STOP=1 -f supabase/tests/check_seed.sql | tee /tmp/cota_db_checks.txt
 if grep -q " f$" /tmp/cota_db_checks.txt; then echo "A database check failed"; exit 1; fi
 echo "database checks passed"

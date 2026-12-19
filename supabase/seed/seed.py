@@ -29,8 +29,16 @@ MIGRATIONS = ROOT / "supabase" / "migrations"
 
 
 def migrate(cur):
+    """Apply supabase/migrations/*.sql once each; applied names are kept in schema_migrations so re-runs are safe."""
+    cur.execute("create table if not exists schema_migrations (name text primary key, applied_at timestamptz not null default now())")
+    cur.execute("select name from schema_migrations")
+    done = {r[0] for r in cur.fetchall()}
     for f in sorted(MIGRATIONS.glob("*.sql")):
+        if f.name in done:
+            continue
         cur.execute(f.read_text(encoding="utf-8"))
+        cur.execute("insert into schema_migrations (name) values (%s)", (f.name,))
+        print("migrated", f.name)
 
 
 def seed_gauges(cur):

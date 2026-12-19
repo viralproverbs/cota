@@ -197,7 +197,7 @@ Order as in the brief. Each ends with: app runs on web (and native from Mileston
 
 Cost, accounts and legal first; nothing in Milestone 1 needs money except possibly the database.
 
-1. **Supabase project.** Done by you on 18 Dec 2026: `irymayfhtnmjeanczuil` (https://irymayfhtnmjeanczuil.supabase.co). It is not visible to the Supabase connector in my session, so schema and seed run from this Mac: put the session-pooler connection string in `supabase/.env` (see `supabase/.env.example`) and the publishable key in `apps/app/.env`. Still to do: apply `0001_init.sql`, run `seed.py --run-dir pipeline/out`, check with `check_seed.sql`.
+1. **Supabase project.** Done by you on 18 Dec 2026: `irymayfhtnmjeanczuil` (https://irymayfhtnmjeanczuil.supabase.co). It is not visible to the Supabase connector in my session and you do not want keys to pass through chat or this Mac, so the schema and seed run from GitHub Actions: the `Seed database` workflow (`.github/workflows/seed.yml`, run by hand) reproduces the 18 Dec run, applies the migrations, seeds and runs the 12 checks. It needs one repository secret, `DATABASE_URL` (the session-pooler URI), added by you at github.com/viralproverbs/cota/settings/secrets/actions. Still to do: add the secret, run the workflow. The publishable key is only needed from Milestone 5, when the app first talks to Supabase.
 2. **Repository.** Done: public repo `viralproverbs/cota` on GitHub, default branch `main`, work on `m1-foundation`. CI runs there on every push.
 3. **Domain.** `cota.com.py` is open to anyone, approved automatically, and registered through the form on nic.py; a yearly fee applies and only you can register it. Nothing needs it before Milestone 9, but registering early protects the name.
 4. **Routing server.** A VPS for Valhalla (about USD 6–15 a month) is needed from Milestone 7. OK in principle?
@@ -247,9 +247,9 @@ Decisions made while building (additions to section 6):
 Not done in Milestone 1 and why:
 
 - **Staging deploy to Cloudflare Pages**: needs your Cloudflare account. The Pages build is `npm ci && npm run export:web`, output `apps/app/dist`.
-- **Supabase project**: created by you on 18 Dec (question 1). Schema and seed not yet applied: waiting for the connection string in `supabase/.env`.
+- **Supabase project**: created by you on 18 Dec (question 1). Schema and seed not yet applied: waiting for the `DATABASE_URL` repository secret, then one run of the `Seed database` workflow.
 - **Push to GitHub**: done 18 Dec, public repo `viralproverbs/cota` (decision 24).
-- **Secrets never pass through chat.** The seeder reads `DATABASE_URL` from `supabase/.env` (gitignored); the app reads `EXPO_PUBLIC_SUPABASE_URL` / `EXPO_PUBLIC_SUPABASE_KEY` from `apps/app/.env`. Only the publishable key ever reaches the app bundle.
+- **Secrets never pass through chat or this Mac.** Production secrets live only in GitHub Actions secrets; the seeder also accepts `supabase/.env` for a local database. The app reads `EXPO_PUBLIC_SUPABASE_URL` / `EXPO_PUBLIC_SUPABASE_KEY` from `apps/app/.env`; only the publishable key ever reaches the app bundle. Migrations are recorded in `schema_migrations`, so the seed workflow can be re-run safely.
 - **Lint**: `expo lint` is not configured yet; type-check and tests run. Added to Milestone 2's first step.
 
 ## 9. Risks I want you to know about now

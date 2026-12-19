@@ -1,0 +1,36 @@
+# Apply the schema and seed the production database. Run by hand from the Actions tab.
+# Needs one repository secret: DATABASE_URL (the Supabase session-pooler URI). It never leaves GitHub.
+name: Seed database
+on:
+  workflow_dispatch:
+
+concurrency: seed-database
+
+jobs:
+  seed:
+    name: Schema and seed (production)
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -e "pipeline[db]"
+      - name: Check the secret is set
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: test -n "$DATABASE_URL" || { echo "Add the DATABASE_URL repository secret first (Settings -> Secrets and variables -> Actions)."; exit 1; }
+      - name: Reproduce the 18 Dec 2026 run
+        run: cota-run --readings cota-seed/data/gauges/stations_daily.csv --inputs cota-seed/pipeline --out pipeline/out
+      - name: Apply migrations and seed
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: python supabase/seed/seed.py --migrate --run-dir pipeline/out
+      - name: Checks
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/check_seed.sql | tee checks.txt
+          if grep -q " f$" checks.txt; then echo "A database check failed"; exit 1; fi
