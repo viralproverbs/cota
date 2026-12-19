@@ -1,6 +1,6 @@
 # Cota — build plan
 
-Status: **draft for approval**, written 18 Dec 2026 after reading `COTA_PROMPT.md`, the whole `cota-seed/` folder, the two prototypes and the DMH mirror that feeds the seed. No code written yet.
+Status: **approved 18 Dec 2026; Milestone 1 built the same day** (see section 10 for progress and what changed while building). Written after reading `COTA_PROMPT.md`, the whole `cota-seed/` folder, the two prototypes and the DMH mirror that feeds the seed.
 
 How to read this: section 1 is what I checked and what it changes. Sections 2–4 are the architecture, the data model and the flood engine. Section 5 is the milestone order with what "done" means for each. Section 6 lists every decision I made where the brief left room. Section 7 is the questions only you can answer. Everything else is reference.
 
@@ -42,7 +42,7 @@ cota/
 
 ### 2.2 App
 
-- **Expo SDK 54** on the New Architecture (required by MapLibre React Native v11; SDK 54 is the last SDK where the old architecture is even optional). Expo Router for file-based screens, TypeScript strict.
+- **Expo SDK 58** (what `create-expo-app` ships in Dec 2026; React Native 0.88, React 19.3, New Architecture always on, which MapLibre React Native v11 requires). Expo Router for file-based screens, TypeScript strict. I had written SDK 54 from memory; the template corrected me, and the compatibility of MapLibre React Native with SDK 58 is checked at the start of Milestone 3, not assumed.
 - **Map component** `<CotaMap>` with two implementations behind one props interface: MapLibre GL JS v5 on web, `@maplibre/maplibre-react-native` v11 on native. Both read the same style JSON.
 - **Flood layer on native:** MapLibre Native exposes no custom GPU layer through React Native, so the per-frame colouring the prototype does cannot be ported one-to-one. Plan: Milestone 3 ships the Map screen on native inside a WebView running the exact web map (same bundle, same engine, one codebase), while the rest of the app is native. At the end of Milestone 3 I measure WebView vs a native alternative (an `expo-gl` offscreen render fed to a MapLibre image source, or pre-coloured tiles for a small set of key dates) on a real iPhone and a cheap Android, and we decide then. This is the one architectural point I am least sure of, and I would rather measure than guess.
 - **Offline:** on web a service worker caches the app shell, the last forecast, the last 6 months of readings and the tiles viewed; on native `expo-file-system` holds the same JSON and MapLibre Native's offline packs hold the tiles for saved places. The forecast JSON carries its run date so stale data is always labelled stale.
@@ -198,7 +198,7 @@ Order as in the brief. Each ends with: app runs on web (and native from Mileston
 Cost, accounts and legal first; nothing in Milestone 1 needs money except possibly the database.
 
 1. **Supabase project.** Create a new project "Cota" (recommended; region São Paulo). Your org already has two projects, so a third is usually a paid tier. Pay, or reuse the "IDPA Paraguay" project with a separate schema (cheaper, messier)?
-2. **Repository.** Where does the code live? A folder on this Mac (name it and I move the session there), and a GitHub repo (which account, public or private?). Public repos get free Actions minutes and match the transparency goal; private is fine for the first weeks.
+2. **Repository.** The code lives in `~/COTA` on this Mac (done). Still open: the GitHub repo (which account, public or private?). Public repos get free Actions minutes and match the transparency goal; private is fine for the first weeks. Cloudflare Pages deploys from that repo.
 3. **Domain.** `cota.com.py` is open to anyone, approved automatically, and registered through the form on nic.py; a yearly fee applies and only you can register it. Nothing needs it before Milestone 9, but registering early protects the name.
 4. **Routing server.** A VPS for Valhalla (about USD 6–15 a month) is needed from Milestone 7. OK in principle?
 5. **Store accounts.** Apple Developer (USD 99 a year) and Google Play (USD 25 once) for Milestone 9.
@@ -217,6 +217,37 @@ Cost, accounts and legal first; nothing in Milestone 1 needs money except possib
 Done on this Mac (Python 3.10, numpy 1.24.4, pandas 2.0.3), 18 Dec 2026: `flood_model2.py` (24 s for 6,000 runs) then `stations_forecast.py` from the seed's inputs reproduce the seed bit for bit. Asunción crest 9.144 m (8.757–9.734), 9 Jan 2027, 65.3 % above 9.01 m, back below 7.5 m on 8 Apr 2027, no-rain crest 8.86 m; all eleven other gauges match `summary.json` to the centimetre. The pipeline package therefore pins these library versions and the regression test asserts these values to three decimals. A model that runs in 24 s can run several times a day without cost worries.
 
 ---
+
+## 10. Progress log
+
+### Milestone 1, 18 Dec 2026 (branch `m1-foundation`)
+
+Built and verified:
+
+- **Repo** at `~/COTA`, npm workspaces (pnpm is not installed and npm 11 handles the monorepo fine), MIT code licence, the seed copied unchanged into `cota-seed/`.
+- **Pipeline package** `pipeline/cota_pipeline`: faithful port of the two models, the map data and the dashboards, with the random draws in the seed's order. The regression suite (9 tests, 25 s) proves the port reproduces the seed's bands, routing, exceedance, map forecast and every gauge crest exactly. Gauges, events and the official-forecast track record moved from Python literals into bilingual JSON under `pipeline/data/`. Every run writes `run.json` with input hashes, library versions and the seed, so any forecast can be traced. The season year is derived from the run date, so the same code runs next season.
+- **Database**: `supabase/migrations/0001_init.sql` with all the tables from section 3, RLS and public read policies, `readings_best` (one level per gauge and day by source trust) and `readings_6m` views. `supabase/seed/seed.py` loads gauges, 17,900 readings, 13 events, 8 official forecasts, 11 satellite checks and the 18 Dec run (15,420 forecast rows). Verified end to end on a local PostgreSQL 18 + PostGIS cluster (`npm run db:test`, 12 checks) and the same in CI against the `postgis/postgis:17` image.
+- **App shell** `apps/app`: Expo Router with five tabs (Mapa, Lugares, Río, Historia, Más) and three stack screens under Más (Moverse, Ayuda, Acerca de Cota). Río and Historia already show real numbers from the pipeline output; Mapa shows the headline numbers until Milestone 3. Language switch es / gn / en, persisted; Guaraní strings show Spanish until reviewed. Static web export works (`expo export`), 2.9 MB including 740 KB of data.
+- **Packages**: `@cota/engine` (the prototype's `lut`, `buildColors`, native and zoomed paint, tap-a-spot maths; 12 unit tests), `@cota/i18n` (6 tests), `@cota/data` (typed loaders with an offline copy).
+- **CI** (`.github/workflows/ci.yml`): type-check, vitest, web export; pytest with the regression run; migrate + seed + checks against PostGIS.
+- Screenshots: `docs/screenshots/m1/`.
+
+Decisions made while building (additions to section 6):
+
+16. **npm workspaces, not pnpm.** Nothing in the plan needs pnpm's features.
+17. **Five tabs, not seven.** Seven tabs do not fit a phone. Moverse, Ayuda and Acerca live under Más until Moverse earns a tab in Milestone 7.
+18. **Raw readings in the database.** The seed's `stations_daily.csv` is interpolated (gaps up to 4 days filled). The database stores the raw mirror readings (`source = mirror`, 4,942 rows, committed under `supabase/seed/mirror_history/` with their fetch date) and the past-flood windows (`source = hist`); interpolation happens in the pipeline, as the seed does, not in storage.
+19. **Readings carry a source and the best one wins per day:** manual > dmh > mirror > hist. The enum order is the trust order.
+20. **Static data path.** The app reads `/data/latest/...` relative to its own origin on web (the pipeline output is copied into `public/data/latest` by `npm run pipeline:run`), and `EXPO_PUBLIC_DATA_URL` elsewhere. Production will point at R2.
+21. **Ongoing event's peak** is filled at run time from the latest Asunción reading, as the seed did, and flagged `ongoing` so the history screen says "en curso" rather than a number that looks final.
+22. **Pinned versions:** numpy 1.24.4, pandas 2.0.3 (the seed's environment; the regression test depends on them), pytest < 9 (pytest 9 crashes on Python 3.10 here).
+23. **Device language decides the default** (es / gn / en), falling back to Spanish; the user's choice is remembered.
+
+Not done in Milestone 1 and why:
+
+- **Staging deploy to Cloudflare Pages** and the **Supabase project**: both need your account decisions (questions 1 and 2) and I do not create accounts or spend without asking. Everything is ready: the Pages build is `npm ci && npm run export:web`, output `apps/app/dist`; the database is one `seed.py --run-dir` away once a project exists.
+- **Push to GitHub**: not done, same reason (question 2). Three local commits on `m1-foundation`.
+- **Lint**: `expo lint` is not configured yet; type-check and tests run. Added to Milestone 2's first step.
 
 ## 9. Risks I want you to know about now
 

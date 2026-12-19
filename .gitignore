@@ -27,3 +27,6 @@ tiles/build/
 
 # local db used by tests
 .pgdata/
+
+# app-local config
+.claude/

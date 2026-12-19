@@ -1,0 +1,1 @@
+fetched 2026-12-19T00:22Z from https://github.com/zezzi01/monitor-rio (public/data/history), DMH readings as scraped, no interpolation

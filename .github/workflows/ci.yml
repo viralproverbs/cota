@@ -1,0 +1,76 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  js:
+    name: App, engine, i18n
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm test
+      - name: Build the web app
+        run: |
+          mkdir -p apps/app/public/data/latest
+          cp -R pipeline/out-ci/. apps/app/public/data/latest 2>/dev/null || echo "no pipeline output in CI; web build without data"
+          npm run export:web -w app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web
+          path: apps/app/dist
+
+  pipeline:
+    name: Pipeline (regression run)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -e "pipeline[dev,db]"
+      - run: python -m pytest pipeline -q
+      - name: Produce the seed run for the database job
+        run: cota-run --readings cota-seed/data/gauges/stations_daily.csv --inputs cota-seed/pipeline --out pipeline/out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pipeline-out
+          path: |
+            pipeline/out
+            !pipeline/out/asuncion_runs.npz
+
+  database:
+    name: Schema and seed
+    runs-on: ubuntu-latest
+    needs: pipeline
+    services:
+      postgres:
+        image: postgis/postgis:17-3.5
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: cota_test
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -e "pipeline[db]"
+      - uses: actions/download-artifact@v4
+        with:
+          name: pipeline-out
+          path: pipeline/out
+      - run: python supabase/seed/seed.py --migrate --run-dir pipeline/out --url postgresql://postgres:postgres@localhost:5432/cota_test
+      - name: Checks
+        run: |
+          psql postgresql://postgres:postgres@localhost:5432/cota_test -v ON_ERROR_STOP=1 -f supabase/tests/check_seed.sql | tee checks.txt
+          if grep -q " f$" checks.txt; then echo "A database check failed"; exit 1; fi

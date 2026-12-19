@@ -13,9 +13,16 @@
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
-    "test:py": ".venv/bin/python -m pytest pipeline -q"
+    "test:py": ".venv/bin/python -m pytest pipeline -q",
+    "db:test": "bash supabase/tests/run_local.sh",
+    "pipeline:run": ".venv/bin/cota-run --readings cota-seed/data/gauges/stations_daily.csv --inputs cota-seed/pipeline --out pipeline/out && node apps/app/scripts/sync-data.mjs",
+    "export:web": "npm run export:web -w app"
   },
   "engines": {
     "node": ">=22"
+  },
+  "devDependencies": {
+    "typescript": "~6.0.3",
+    "vitest": "^3.2.7"
   }
 }

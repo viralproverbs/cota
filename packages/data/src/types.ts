@@ -1,0 +1,150 @@
+/** Shapes of the pipeline's output files (pipeline/cota_pipeline/run_all.py). */
+
+export type ScenarioId = "ALL" | "A" | "B" | "C" | "D";
+export type Band = "p10" | "p50" | "p90";
+
+export interface Summary {
+  run_date: string;
+  asuncion: number;
+  median_crest: number;
+  crest_p10: number;
+  crest_p90: number;
+  p_record: number;
+  crest_date: string;
+  below75_p50: string;
+  no_rain: number;
+  drivers: { enso: string; pantanal: string; summer_w: Record<string, number>; autumn_w: Record<string, number>; pantanal_w: Record<string, number> } | null;
+  gauges: { name: string; today: number; date: string; crest: number; crest_range: [number, number]; crest_date: string; record: number }[];
+}
+
+export interface GaugeScenario {
+  p10: number[];
+  p50: number[];
+  p90: number[];
+  peak: [number, number, number];
+  crest: string;
+  p_record: number;
+}
+
+export interface MapGauge {
+  id: string;
+  name: string;
+  lat: number;
+  lon: number;
+  chainage: number;
+  zero: number;
+  zero_source: string;
+  today: number;
+  today_date: string;
+  record: number;
+  record_date: string;
+  short_record: boolean;
+  method: "model" | "level" | "change";
+  lag: number;
+  err30: number | null;
+  err90: number | null;
+  recent: { start: string; v: number[] };
+  sc: Record<ScenarioId, GaugeScenario>;
+}
+
+export interface MapForecast {
+  run_date: string;
+  start: string;
+  days: number;
+  scenarios: { id: ScenarioId; name: string; weight: number }[];
+  gauges: MapGauge[];
+  offset: number;
+  drivers: Drivers;
+  asuncion: { no_rain_crest: number; no_rain_date: string };
+}
+
+export interface Drivers {
+  issued: string;
+  enso: { class: string; note: string; source: string };
+  pantanal: { class: string; ladario_m: number; ladario_date: string; trend_14d_m: number; note: string; source: string };
+  official: { issued: string; source: string; dates: string[]; stations: Record<string, number[]>; foro?: string };
+}
+
+export interface Dataset<T> {
+  rows: T[];
+  meta: { label: string; value: string }[];
+}
+
+export interface EventRow {
+  year: number;
+  peak_m: number | null;
+  peak_when: string;
+  peak_date: string | null;
+  enso: string;
+  ladario_max_m: number | null;
+  flood_type: string;
+  method: "readings" | "reconstructed";
+  window?: [string, string | null];
+  ongoing?: boolean;
+  minor?: boolean;
+  note: string;
+  source: string;
+}
+
+export interface TrackRow {
+  id: string;
+  issued: string;
+  issuer: string;
+  target: string;
+  forecast_m: number | null;
+  actual_m: number | null;
+  error_m: number | null;
+  verdict: string;
+  note: string;
+  source: string;
+}
+
+export interface StationRow {
+  order: number;
+  station: string;
+  date: string;
+  today_m: number;
+  change_m: number | null;
+  rise_3d_m: number | null;
+}
+
+export interface ScenarioRow {
+  id: ScenarioId;
+  name: string;
+  weight: number;
+  n: number;
+  peak_p10: number;
+  peak_p50: number;
+  peak_p90: number;
+  crest_date_p50: string;
+  p_8_0: number;
+  p_8_5: number;
+  p_9_01: number;
+  below75_p10: string;
+  below75_p50: string;
+  below75_p90: string;
+  p_not_below75_by_end: number;
+  days_above75_p50: number;
+  level_mar1_p50: number;
+  level_jun1_p50: number;
+  autumn_peak_p50: number;
+}
+
+export interface RoutingRow {
+  date: string;
+  horizon_days: number;
+  level_m: number;
+  low_m: number | null;
+  high_m: number | null;
+  test_rmse_m: number | null;
+  test_bias_m: number | null;
+  n_tests: number;
+}
+
+export interface BandRow {
+  scenario: ScenarioId;
+  date: string;
+  p10: number;
+  p50: number;
+  p90: number;
+}
