@@ -8,11 +8,12 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "export:web": "expo export --platform web",
+    "export:web": "node scripts/vendor-maplibre.mjs && expo export --platform web && node scripts/build-sw.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "expo lint",
     "data:sync": "node scripts/sync-data.mjs",
-    "test": "vitest run"
+    "test": "vitest run",
+    "postinstall": "node scripts/vendor-maplibre.mjs"
   },
   "dependencies": {
     "@cota/data": "*",
