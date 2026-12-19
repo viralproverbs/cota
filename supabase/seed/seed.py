@@ -158,15 +158,74 @@ def dotenv_url():
     return None
 
 
+REGIONS = ["sa-east-1", "us-east-1", "us-east-2", "us-west-1", "us-west-2", "eu-west-1", "eu-west-2", "eu-west-3", "eu-central-1",
+           "eu-north-1", "ca-central-1", "ap-southeast-1", "ap-southeast-2", "ap-northeast-1", "ap-northeast-2", "ap-south-1"]
+
+
+def resolve_url(value, project_ref, pooler_host=None):
+    """The secret may be a full connection string or just the database password of a Supabase project.
+    With a password, find the session pooler for the project by trying the regions; a wrong region answers
+    'Tenant or user not found' at once, so this costs a few seconds, not minutes."""
+    if value.startswith(("postgres://", "postgresql://")) or "=" in value:
+        return value
+    if value.startswith(("sb_", "eyJ")):
+        sys.exit("DATABASE_URL holds a Supabase API key. The database needs the *database password* "
+                 "(Project Settings -> Database) or the full 'Session pooler' connection string (Connect).")
+    if not project_ref:
+        sys.exit("DATABASE_URL looks like a bare password; pass --project-ref so the pooler host can be found.")
+    from urllib.parse import quote
+    pw = quote(value, safe="")
+    hosts = [pooler_host] if pooler_host else [f"aws-{n}-{r}.pooler.supabase.com" for r in REGIONS for n in (0, 1)]
+    for host in hosts:
+            url = f"postgresql://postgres.{project_ref}:{pw}@{host}:5432/postgres?connect_timeout=8"
+            try:
+                psycopg.connect(url).close()
+                print(f"database found: {host}")
+                return url
+            except psycopg.OperationalError as e:
+                msg = str(e)
+                if "not found" in msg and "tenant" in msg.lower():
+                    continue
+                if "password authentication failed" in msg:
+                    sys.exit("The database password is wrong. Reset it under Project Settings -> Database and update the secret.")
+                if "could not translate host name" in msg or "timeout" in msg.lower():
+                    continue
+                raise
+    sys.exit("No Supabase pooler accepted this project; check the project ref and the password.")
+
+
+def run_checks(url, sql_file):
+    """psql-free version of `psql -f check_seed.sql`: every statement returns (check, ok)."""
+    failed = 0
+    stmts = [x.strip() for x in "\n".join(l for l in sql_file.read_text(encoding="utf-8").splitlines()
+                                            if not l.startswith(("\\", "--"))).split(";") if x.strip()]
+    with psycopg.connect(url) as conn, conn.cursor() as cur:
+        for stmt in stmts:
+            cur.execute(stmt)
+            rows = cur.fetchall()
+            ok = bool(rows) and all(r[1] for r in rows)
+            failed += not ok
+            name = rows[0][0] if rows else stmt[:60]
+            print(f" {name} | {'t' if ok else 'f'}")
+    print(f"{len(stmts) - failed} of {len(stmts)} checks passed")
+    return 1 if failed else 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--run-dir", help="pipeline output folder (run.json, stations_forecast.json, en/scenarios.json)")
     ap.add_argument("--migrate", action="store_true", help="apply supabase/migrations/*.sql first (local test databases)")
-    ap.add_argument("--url", default=os.environ.get("DATABASE_URL") or dotenv_url())
+    ap.add_argument("--url", default=os.environ.get("DATABASE_URL") or dotenv_url(), help="connection string, or just the database password with --project-ref")
+    ap.add_argument("--project-ref", default=os.environ.get("SUPABASE_PROJECT_REF"), help="Supabase project ref, used when --url is a bare password")
+    ap.add_argument("--pooler-host", default=os.environ.get("SUPABASE_POOLER_HOST"), help="session pooler host, skips the region search")
+    ap.add_argument("--check", help="run the selects of this .sql file (one check per statement) instead of seeding; prints 'name | t/f'")
     a = ap.parse_args(argv)
     if not a.url:
         sys.exit("set DATABASE_URL, put it in supabase/.env, or pass --url")
-    with psycopg.connect(a.url) as conn:
+    url = resolve_url(a.url.strip(), a.project_ref, a.pooler_host)
+    if a.check:
+        return run_checks(url, Path(a.check))
+    with psycopg.connect(url) as conn:
         with conn.cursor() as cur:
             if a.migrate:
                 migrate(cur)
@@ -183,4 +242,4 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

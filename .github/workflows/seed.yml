@@ -1,5 +1,6 @@
 # Apply the schema and seed the production database. Run by hand from the Actions tab.
-# Needs one repository secret: DATABASE_URL (the Supabase session-pooler URI). It never leaves GitHub.
+# Needs one repository secret, DATABASE_URL: either the Supabase "Session pooler" connection string, or just the
+# database password (the pooler host is then found from the project ref below). It never leaves GitHub.
 name: Seed database
 on:
   workflow_dispatch:
@@ -27,10 +28,10 @@ jobs:
       - name: Apply migrations and seed
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
-        run: python supabase/seed/seed.py --migrate --run-dir pipeline/out
+        run: python supabase/seed/seed.py --migrate --run-dir pipeline/out --project-ref irymayfhtnmjeanczuil --pooler-host aws-1-us-west-2.pooler.supabase.com
       - name: Checks
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: |
-          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/check_seed.sql | tee checks.txt
+          python supabase/seed/seed.py --check supabase/tests/check_seed.sql --project-ref irymayfhtnmjeanczuil --pooler-host aws-1-us-west-2.pooler.supabase.com | tee checks.txt
           if grep -q " f$" checks.txt; then echo "A database check failed"; exit 1; fi
