@@ -13,5 +13,7 @@ if (!existsSync(resolve(src, "summary.json"))) {
 }
 rmSync(dst, { recursive: true, force: true });
 mkdirSync(dst, { recursive: true });
-for (const name of ["summary.json", "run.json", "map", "en", "es", "web", "readings", "history"]) cpSync(resolve(src, name), resolve(dst, name), { recursive: true });
+for (const name of ["summary.json", "run.json", "status.json", "scores.json", "map", "en", "es", "web", "readings", "history"]) {
+  if (existsSync(resolve(src, name))) cpSync(resolve(src, name), resolve(dst, name), { recursive: true });
+}
 console.log("synced pipeline/out ->", dst);

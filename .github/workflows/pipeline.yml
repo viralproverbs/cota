@@ -50,6 +50,10 @@ jobs:
           cat pipeline/out/status.json
           # exit code 2 = run ok, fetch failed: publish anyway, fail the job afterwards so you get the e-mail
           test $rc -eq 0 -o $rc -eq 2
+      - name: Score past runs against the readings so far
+        run: |
+          python -m cota_pipeline.scoring --runs datarepo/runs --daily pipeline/out/stations_daily.csv --out datarepo/latest/scores.json --rows pipeline/out/scores_rows.csv
+          cp datarepo/latest/scores.json pipeline/out/scores.json
       - name: Publish to the data branch
         run: |
           cd datarepo

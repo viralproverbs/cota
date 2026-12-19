@@ -11,6 +11,7 @@ import pandas as pd
 
 from . import DATA_DIR
 from .gauges import GAUGES
+from .readings import best_per_day
 
 STATION_ORDER = [("puerto-ladario-brasil", "Ladário (Brazil, Pantanal)", "Ladário (Brasil, Pantanal)"),
                  ("puerto-murtinho-brasil", "Porto Murtinho (Brazil)", "Porto Murtinho (Brasil)"),
@@ -68,6 +69,7 @@ def build_dashboards(raw_long: pd.DataFrame, D: pd.DataFrame, model: dict, rain:
                 dict(item="Model run date", value=c["run_date"])]
     calib_es = [dict(item="Pico si no lloviera más (m)", value=c["momentum_only_peak"]), dict(item="Fecha de la corrida", value=c["run_date"])]
 
+    raw_long = best_per_day(raw_long)  # several sources may hold the same day: keep the most trusted reading
     raw = {k: raw_long[raw_long.station == k].set_index("date")["level"].sort_index() for k, _, _ in STATION_ORDER if (raw_long.station == k).any()}
     stations_en, stations_es, upstream_en, upstream_es = [], [], [], []
     since = str((pd.Timestamp(c["run_date"]) - pd.DateOffset(days=47)).date())
