@@ -1,9 +1,8 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
+import { Icon as Ionicons } from "@/components/Icon";
 import { useRouter } from "expo-router";
 import React, { useState } from "react";
 import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { fmtDate } from "@cota/i18n";
-import PlacePicker from "@/components/places/PlacePicker";
 import { PlaceCard } from "@/components/places/PlaceCard";
 import { usePlaceData } from "@/components/places/usePlaceData";
 import { Card, H2, Loading, NotOfficial, P, Screen } from "@/components/ui";
@@ -11,6 +10,9 @@ import { HAS_BACKEND } from "@/lib/env";
 import { useLang } from "@/lib/lang";
 import { MAX_PLACES, type SyncState, usePlaces } from "@/lib/placesStore";
 import { colors, radius, space } from "@/lib/theme";
+
+// Loaded on demand so MapLibre stays out of the shared bundle (docs/quality.md).
+const PlacePicker = React.lazy(() => import("@/components/places/PlacePicker"));
 
 type Picker = { open: false } | { open: true; initial: [number, number] | null };
 
@@ -141,7 +143,8 @@ export default function PlacesScreen() {
       </Card>
 
       {picker.open && forecast ? (
-        <PlacePicker
+        <React.Suspense fallback={null}>
+          <PlacePicker
           initial={picker.initial}
           forecast={forecast}
           t={t}
@@ -151,6 +154,7 @@ export default function PlacesScreen() {
             await store.add({ label: p.label, lat: p.lat, lon: p.lon, cell: p.cell });
           }}
         />
+        </React.Suspense>
       ) : null}
     </Screen>
   );

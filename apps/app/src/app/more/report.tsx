@@ -8,7 +8,7 @@ import { Image, Platform, Pressable, StyleSheet, Text, TextInput } from "react-n
 import { fmtDate } from "@cota/i18n";
 import { Card, Chip, H2, NotOfficial, P, Row, Screen } from "@/components/ui";
 import { DEPTH_KEY, EmergencyCard, TYPE_ICON, TYPE_KEY, reportColor } from "@/components/reports/common";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import { Icon as Ionicons } from "@/components/Icon";
 import { DEPTHS, REPORT_TYPES, WATER_TYPES, inArea, submitReport, type Depth, type ReportType } from "@/lib/api";
 import { HAS_BACKEND } from "@/lib/env";
 import { useLang } from "@/lib/lang";

@@ -1,5 +1,5 @@
 /** Shared bits for the community reports: icons and colours per type, time-ago and distance wording. */
-import Ionicons from "@expo/vector-icons/Ionicons";
+import { Icon as Ionicons, type IconName } from "@/components/Icon";
 import React from "react";
 import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
 import type { Key } from "@cota/i18n";
@@ -8,7 +8,6 @@ import type { Depth, ReportType } from "@/lib/api";
 import { useLang } from "@/lib/lang";
 import { colors, space } from "@/lib/theme";
 
-type IconName = React.ComponentProps<typeof Ionicons>["name"];
 
 export const TYPE_ICON: Record<ReportType, IconName> = {
   street_flooded: "water-outline",

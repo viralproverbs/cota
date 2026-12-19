@@ -3,7 +3,7 @@
  * shelters, and a hand-off to Google Maps or Waze with the warning that those routes do not avoid flooded
  * streets yet. In-app routing with flood exclusions arrives with the routing server (PLAN milestone 7).
  */
-import Ionicons from "@expo/vector-icons/Ionicons";
+import { Icon as Ionicons } from "@/components/Icon";
 import { useRouter } from "expo-router";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Linking, Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native";

@@ -10,7 +10,7 @@ import { colors } from "@/lib/theme";
 export default function MoreScreen() {
   const { t, lang, setLang } = useLang();
   const router = useRouter();
-  const chevron = <Text style={{ fontSize: 22, color: colors.muted, lineHeight: 24 }} accessibilityElementsHidden>{"\u203A"}</Text>;
+  const chevron = <Text style={{ fontSize: 22, color: colors.muted, lineHeight: 24 }} aria-hidden>{"\u203A"}</Text>;
   return (
     <Screen title={t("tabMore")}>
       <Card style={{ padding: 0, gap: 0 }}>

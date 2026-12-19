@@ -294,6 +294,28 @@ Decisions made while building (additions to section 6):
 34. **Reports expire by type** (street 12 h, need-help 6 h, sewage and power lines 24 h, closed road 48 h, bridge and shelter 72 h), confidence = reporter trust + confirmations − clears with decay; photos quarantined until a moderator approves; one vote per device; rate limits 5 reports an hour and 20 a day per device.
 35. **Pre-1983 floods:** the "Villa Hayes stone" is El Peñón, with carved marks of 1833 and 1858, not 1905; 1905 at 8.80 m is the June monthly maximum in the DMH table (8.57 is May, 9.93 is unsupported). Kept 8.80; `pipeline/data/marks.json` and `docs/research/flood-marks.md` hold the sources and a survey method; the History screen will show marks as "sin relevar" until one is surveyed.
 
+### State at the end of the autonomous run, 19 Dec 2026
+
+What exists and works (all on branch `m1-foundation`, merged into `main`, CI green at the last push):
+
+- **Milestone 3, map (web):** MapLibre on the keyless OpenFreeMap basemap, the WebGL flood overlay (one texture upload per frame), the continuous timeline from six months ago to 31 Aug 2027, scenario and outcome pickers, gauge pills and sheets, tap-a-spot with depth, flood level, elevation, first-flood day, reach confidence and Sentinel-2 checks. Native shows a placeholder until the WebView wrapper (next step, see below).
+- **Milestone 4, past floods:** 13 floods replayable from `?event=<year>` (daily series with observed/interpolated flags, single-day reconstructed frames for 1905–1988), compare hatch "hasta dónde llegó en 1983", deepest past flood at any tapped spot, History rows link to the map. Flood-marks research in `docs/research/flood-marks.md` (El Peñón 1833/1858, the 1905 figures explained) and `pipeline/data/marks.json`.
+- **Milestone 5, pipeline in production:** `Forecast run` workflow four times a day: DMH fetch (31 stations, mirror fallback per station), model, scoring of past runs, publish to the `data` branch (the app reads it live) and to the database. First real run succeeded on 19 Dec 05:11 UTC. Failures e-mail you through GitHub. Model inputs are adjusted with the `Model inputs` form (`docs/admin.md`).
+- **Milestone 6, places:** saved places with flood level, margin, first-flood day per outcome, past floods that reached them, alert levels; Web Push subscription and server sync written and gated on the publishable key and VAPID keys; `send-alerts` edge function and the alert rules (decision 33).
+- **Milestone 7, reports and get-around:** report form with photo quarantine, nearby reports with votes, shelters, the hand-off to Google Maps / Waze behind the flooded-streets warning; edge functions for reports, votes and moderation; admin screen with magic-link sign-in and the Guaraní review checklist. In-app routing waits for the Valhalla server (question 4).
+- **Milestone 8, quality:** service worker (shell, last forecast, flood tiles, basemap cache) verified by 23 assertions in CI; accessibility pass on shared components (focus rings, 44 px targets, AA contrast, font scaling, reduced motion); data budget printed in CI; icon font replaced by inline SVG and the place picker lazy-loaded to keep the shell near its budget.
+- **Milestone 9, launch kit:** PWA manifest and icons, privacy policy (draft, in-app and `docs/privacy-policy.md`), store listing texts, launch checklist (`docs/launch-checklist.md`).
+
+Tests at the end: pipeline 42 (incl. regression, tiles, replays, DMH, scoring, inputs), engine 12, i18n 6, app 13 (tile maths, places), database 12 checks, service worker 23 checks; type-check and lint clean.
+
+Not done, and why (all need you; details in `docs/launch-checklist.md`):
+
+- **Cloudflare Pages staging / production URL, R2, Protomaps basemap, domain**: account and money. Until then the web export in `apps/app/dist` is the deliverable, and the basemap is OpenFreeMap.
+- **Backend live:** the publishable key in the build, `supabase functions deploy` from your machine, the `report-photos` bucket, VAPID keys, a row in `moderators`. Every screen already explains what is missing.
+- **Native builds and stores:** EAS, Apple and Google accounts. The native map will be a WebView of the web app, as planned; not built yet.
+- **Routing server** (Valhalla) and **Guaraní review**: money and a person.
+- **Known rough edges:** a React warning from the navigation stack on web in development only (`importantForAccessibility`); the Asunción scenario notes carry English driver text until the inputs form is used in Spanish; Rosario's record equals today's level in the seed table.
+
 ## 9. Risks I want you to know about now
 
 - **FABDEM at 30 m in dense city blocks and behind dikes** is the biggest accuracy risk, as the brief says. The 1 m bañados survey request (section 5 of the brief) is drafted in Milestone 4 so it has time to be answered.
