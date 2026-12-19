@@ -12,6 +12,10 @@ export const colors = {
   blue: "#2563eb",
   red: "#b42318",
   amber: "#b45309",
+  /** orange for TEXT: #ea580c is 3.6:1 on white (fails AA); this one is 5.2:1. Keep `orange` for the map legend swatch. */
+  orangeText: "#c2410c",
+  /** focus ring, 3 px, on every focusable element on web */
+  focus: "#f59e0b",
 };
 
 export const space = { xs: 4, sm: 8, md: 14, lg: 20, xl: 32 };

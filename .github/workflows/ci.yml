@@ -22,6 +22,10 @@ jobs:
           mkdir -p apps/app/public/data/latest
           cp -R pipeline/out-ci/. apps/app/public/data/latest 2>/dev/null || echo "no pipeline output in CI; web build without data"
           npm run export:web -w app
+      - name: Service worker checks and data budget
+        run: |
+          node apps/app/scripts/check-sw.mjs
+          node apps/app/scripts/budget.mjs || echo "::warning::over the data budget, see docs/quality.md"
       - uses: actions/upload-artifact@v4
         with:
           name: web
