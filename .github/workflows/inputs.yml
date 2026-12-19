@@ -1,0 +1,95 @@
+# The admin form for the model's inputs, with no server and no account beyond GitHub: fill the fields, the
+# workflow updates pipeline/inputs/*.json (only the fields you gave), commits to main and starts a forecast run.
+# Classes are validated by cota_pipeline.inputs; see its docstring for what each class does.
+name: Model inputs
+on:
+  workflow_dispatch:
+    inputs:
+      rain_class:
+        description: "Rain for the next 7 days"
+        type: choice
+        options: ["", "none", "light", "moderate", "heavy"]
+        default: ""
+      rain_note:
+        description: "Rain source note (e.g. DMH 19 dic: tormentas 80-150 mm)"
+        type: string
+        default: ""
+      parana_corrientes_m:
+        description: "Paraná at Corrientes, expected peak (m, e.g. 8.3)"
+        type: string
+        default: ""
+      parana_peak_date:
+        description: "Date of that peak (YYYY-MM-DD, default +10 days)"
+        type: string
+        default: ""
+      parana_note:
+        description: "Paraná source note (e.g. INA 16 dic)"
+        type: string
+        default: ""
+      enso_class:
+        description: "El Niño"
+        type: choice
+        options: ["", "very_strong", "strong", "moderate_or_weak", "neutral_or_la_nina"]
+        default: ""
+      pantanal_class:
+        description: "Pantanal (Ladário)"
+        type: choice
+        options: ["", "low", "rising", "high"]
+        default: ""
+      extra_readings:
+        description: "Manual readings: station=YYYY-MM-DD=level;... (e.g. asuncion=2026-12-19=7.85)"
+        type: string
+        default: ""
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency: model-inputs
+
+jobs:
+  apply:
+    name: Update inputs and start a run
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -e pipeline
+      - name: Apply the changes
+        env:
+          RAIN_CLASS: ${{ inputs.rain_class }}
+          RAIN_NOTE: ${{ inputs.rain_note }}
+          PARANA_M: ${{ inputs.parana_corrientes_m }}
+          PARANA_DATE: ${{ inputs.parana_peak_date }}
+          PARANA_NOTE: ${{ inputs.parana_note }}
+          ENSO: ${{ inputs.enso_class }}
+          PANTANAL: ${{ inputs.pantanal_class }}
+          EXTRA: ${{ inputs.extra_readings }}
+        run: |
+          args=()
+          [ -n "$RAIN_CLASS" ] && args+=(--rain-class "$RAIN_CLASS")
+          [ -n "$RAIN_NOTE" ] && args+=(--rain-note "$RAIN_NOTE")
+          [ -n "$PARANA_M" ] && args+=(--parana-corrientes-m "$PARANA_M")
+          [ -n "$PARANA_DATE" ] && args+=(--parana-peak-date "$PARANA_DATE")
+          [ -n "$PARANA_NOTE" ] && args+=(--parana-note "$PARANA_NOTE")
+          [ -n "$ENSO" ] && args+=(--enso-class "$ENSO")
+          [ -n "$PANTANAL" ] && args+=(--pantanal-class "$PANTANAL")
+          [ -n "$EXTRA" ] && args+=(--extra-readings "$EXTRA")
+          if [ ${#args[@]} -eq 0 ]; then echo "::error::No field was given"; exit 1; fi
+          python -m cota_pipeline.inputs "${args[@]}"
+          git diff --stat
+      - name: Commit to main
+        run: |
+          git config user.name "cota-admin-form"
+          git config user.email "admin-form@users.noreply.github.com"
+          git add pipeline/inputs
+          git commit -m "Model inputs updated from the admin form by ${{ github.actor }}" || { echo "nothing changed"; exit 0; }
+          git push origin HEAD:main
+      - name: Start a forecast run
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run pipeline.yml --ref main
