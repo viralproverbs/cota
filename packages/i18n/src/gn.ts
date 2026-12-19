@@ -22,6 +22,10 @@ const gn: Partial<Record<keyof typeof es, GnEntry>> = {
   falling: { text: "oguejy", reviewed: false },
   steady: { text: "opyta", reviewed: false },
   forecast: { text: "Ñeha'ãrõ", reviewed: false },
+  close: { text: "Mboty", reviewed: false },
+  play: { text: "Emoñepyrũ", reviewed: false },
+  pause: { text: "Epytu'u", reviewed: false },
+  lgWet: { text: "Y guýpe", reviewed: false },
 };
 
 export default gn;

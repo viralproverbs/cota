@@ -8,4 +8,9 @@ lxml>=5
 psycopg[binary]>=3.1
 
 [dev]
-pytest>=8
+pytest<9,>=8
+
+[tiles]
+rasterio>=1.3
+mercantile>=1.2
+pillow>=10

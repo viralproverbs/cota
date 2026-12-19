@@ -1,10 +1,12 @@
-import { ScrollViewStyleReset } from "expo-router/html";
+import { ScrollViewStyleReset, useServerDocumentContext } from "expo-router/html";
 import React from "react";
 
 /** The static HTML shell for the web export: PWA manifest, icons, theme colour and the service worker. */
 export default function Root({ children }: { children: React.ReactNode }) {
+  // SDK 58 injects the client bundle, fonts and CSS through this context: a custom shell must render these nodes.
+  const { bodyAttributes, bodyNodes, htmlAttributes, headNodes } = useServerDocumentContext();
   return (
-    <html lang="es">
+    <html lang="es" {...htmlAttributes}>
       <head>
         <meta charSet="utf-8" />
         <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
@@ -21,6 +23,7 @@ export default function Root({ children }: { children: React.ReactNode }) {
         <meta property="og:description" content="Dónde llega el agua hoy y en los próximos meses, escala por escala. Gratis, sin cuenta." />
         <meta property="og:image" content="/icons/icon-512.png" />
         <ScrollViewStyleReset />
+        {headNodes}
         <style dangerouslySetInnerHTML={{ __html: "html,body{height:100%}body{overflow:hidden;background:#fff}#root{display:flex;height:100%;flex:1}" }} />
         <script
           dangerouslySetInnerHTML={{
@@ -29,7 +32,10 @@ export default function Root({ children }: { children: React.ReactNode }) {
           }}
         />
       </head>
-      <body>{children}</body>
+      <body {...bodyAttributes}>
+        {children}
+        {bodyNodes}
+      </body>
     </html>
   );
 }

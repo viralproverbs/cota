@@ -22,7 +22,7 @@ import time
 import numpy as np
 import pandas as pd
 
-from . import DATA_DIR, INPUTS_DIR, __version__
+from . import DATA_DIR, INPUTS_DIR, SEED_DIR, __version__
 from .asuncion import run_asuncion
 from .dashboards import build_dashboards, web_data
 from .mapdata import build_map_forecast
@@ -78,6 +78,11 @@ def run(readings_long: pd.DataFrame, out: str, inputs_dir=INPUTS_DIR, n_runs: in
     _dump(build_recent(D, run_date), os.path.join(out, "readings", "6m.json"), compact=True)
     _dump(build_seasons(D, load_hist_csv(DATA_DIR / "hist_windows.csv"), fc, run_date), os.path.join(out, "history", "asuncion_seasons.json"), compact=True)
     write_replays(D, load_hist_csv(DATA_DIR / "hist_windows.csv"), run_date, out, _dump)  # past floods for the map replays
+
+    # 4d. satellite checks per area (seed reference), for the replay and confidence cards
+    import shutil
+    os.makedirs(os.path.join(out, "history"), exist_ok=True)
+    shutil.copy(SEED_DIR / "data" / "reference" / "validation_s2.json", os.path.join(out, "history", "validation.json"))
 
     # 5. summary and run log
     c = model["calibration"]; a = model["scenarios"][0]
