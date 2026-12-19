@@ -180,3 +180,44 @@ export interface Seasons {
   };
   past: SeasonPast[];
 }
+
+/** history/events/<year>.json: a past flood as the map replays it, one level per gauge per day. */
+export interface ReplayGauge {
+  id: string;
+  name: string;
+  chainage: number;
+  on_map: boolean;
+  v: (number | null)[]; // one level per day, on the gauge's own scale
+  observed: (0 | 1)[]; // 1 = a reading that day, 0 = filled along the river
+}
+export interface ReplayEvent {
+  id: string;
+  year: number;
+  method: "readings" | "reconstructed";
+  start: string; // date of v[0]
+  days: number;
+  peak_day: number; // index of the Asunción peak
+  peak_m: number | null;
+  peak_date: string | null;
+  minor: boolean;
+  ongoing: boolean;
+  fill_method?: string;
+  note_es?: string;
+  note_en?: string;
+  gauges: ReplayGauge[];
+  interpolated_gauges: string[];
+  peak_profile: number[]; // highest stage per 10 km bin over the window, engine units
+}
+/** history/events/index.json */
+export interface ReplayIndexRow {
+  id: string;
+  year: number;
+  peak_m: number | null;
+  peak_date: string | null;
+  method: "readings" | "reconstructed";
+  start: string;
+  days: number;
+  ongoing: boolean;
+  minor: boolean;
+  interpolated_gauges: number;
+}

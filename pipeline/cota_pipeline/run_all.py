@@ -27,6 +27,7 @@ from .asuncion import run_asuncion
 from .dashboards import build_dashboards, web_data
 from .mapdata import build_map_forecast
 from .history import build_recent, build_seasons
+from .replays import write_replays
 from .readings import load_extra, load_hist_csv, load_history_dir, load_wide_csv, long_from_wide, to_daily_wide
 from .stations import run_stations
 
@@ -76,6 +77,7 @@ def run(readings_long: pd.DataFrame, out: str, inputs_dir=INPUTS_DIR, n_runs: in
     run_date = model["calibration"]["run_date"]
     _dump(build_recent(D, run_date), os.path.join(out, "readings", "6m.json"), compact=True)
     _dump(build_seasons(D, load_hist_csv(DATA_DIR / "hist_windows.csv"), fc, run_date), os.path.join(out, "history", "asuncion_seasons.json"), compact=True)
+    write_replays(D, load_hist_csv(DATA_DIR / "hist_windows.csv"), run_date, out, _dump)  # past floods for the map replays
 
     # 5. summary and run log
     c = model["calibration"]; a = model["scenarios"][0]
