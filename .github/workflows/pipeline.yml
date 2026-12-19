@@ -1,0 +1,72 @@
+# The scheduled forecast run. Fetches the DMH readings, runs the models, and publishes the outputs to the
+# `data` branch (served to the app from raw.githubusercontent.com until the R2 bucket exists) and to the
+# Supabase database when the DATABASE_URL secret is set.
+#
+# Cadence (UTC; Asunción is UTC-3): 12:30 every day, plus 15:30, 18:30 and 21:30. The DMH page updates
+# once a day in the morning, so the extra runs mostly pick up corrections and keep the forecast fresh in
+# flood season. Each run reads the page once.
+name: Forecast run
+on:
+  schedule:
+    - cron: "30 12,15,18,21 * * *"
+  workflow_dispatch:
+    inputs:
+      no_fetch:
+        description: "Skip the DMH fetch (run from stored readings only)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency: forecast-run
+
+jobs:
+  run:
+    name: Fetch, model, publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check out the data branch (create it the first time)
+        run: |
+          git fetch origin data:data 2>/dev/null && git worktree add datarepo data || {
+            git worktree add --detach datarepo
+            cd datarepo && git checkout --orphan data && git rm -rf -q . && echo "# Cota data" > README.md && cd ..
+          }
+          ls datarepo
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -e "pipeline[db]"
+      - name: Run the pipeline
+        id: run
+        run: |
+          set +e
+          python -m cota_pipeline.daily --history-dir datarepo/readings/dmh --out pipeline/out --archive datarepo ${{ inputs.no_fetch && '--no-fetch' || '' }}
+          rc=$?
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
+          cat pipeline/out/status.json
+          # exit code 2 = run ok, fetch failed: publish anyway, fail the job afterwards so you get the e-mail
+          test $rc -eq 0 -o $rc -eq 2
+      - name: Publish to the data branch
+        run: |
+          cd datarepo
+          git config user.name "cota-pipeline"
+          git config user.email "pipeline@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Run $(python3 -c 'import json;print(json.load(open("latest/status.json"))["run_date"])') $(date -u +%H:%MZ)" || echo "nothing new"
+          git push origin HEAD:data
+      - name: Load the run into the database
+        if: ${{ env.HAS_DB == 'true' }}
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: python supabase/seed/seed.py --run-dir pipeline/out --project-ref irymayfhtnmjeanczuil --pooler-host aws-1-us-west-2.pooler.supabase.com
+      - name: Fail the job if the fetch failed (so the failure e-mail goes out)
+        if: ${{ steps.run.outputs.rc == '2' }}
+        run: |
+          echo "::error::DMH fetch failed; the run used stored readings. See status.json in the data branch."
+          exit 1
+    env:
+      HAS_DB: ${{ secrets.DATABASE_URL != '' }}
