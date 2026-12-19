@@ -512,3 +512,7 @@ const st = StyleSheet.create({
   legendText: { fontSize: 12, color: colors.muted },
   attrib: { fontSize: 10, color: colors.muted, lineHeight: 12, marginTop: 2 },
 });
+
+// Re-exported so the places tab loads the picker from this same chunk: MapLibre then lives in one async
+// chunk instead of the shared shell (docs/quality.md).
+export { default as PlacePicker } from "@/components/places/PlacePicker";

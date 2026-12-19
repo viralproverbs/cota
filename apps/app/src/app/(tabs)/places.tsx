@@ -12,7 +12,7 @@ import { MAX_PLACES, type SyncState, usePlaces } from "@/lib/placesStore";
 import { colors, radius, space } from "@/lib/theme";
 
 // Loaded on demand so MapLibre stays out of the shared bundle (docs/quality.md).
-const PlacePicker = React.lazy(() => import("@/components/places/PlacePicker"));
+const PlacePicker = React.lazy(() => import("@/components/map/MapScreen").then((m) => ({ default: m.PlacePicker })));
 
 type Picker = { open: false } | { open: true; initial: [number, number] | null };
 

@@ -33,3 +33,7 @@ export default function MapScreen() {
     </Screen>
   );
 }
+
+// Re-exported so the places tab loads the picker from this same chunk: MapLibre then lives in one async
+// chunk instead of the shared shell (docs/quality.md).
+export { default as PlacePicker } from "@/components/places/PlacePicker";

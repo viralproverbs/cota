@@ -19,8 +19,20 @@ jobs:
       - run: npm test
       - name: Build the web app
         run: |
+          # the bundled data copy comes from the data branch (the scheduled run's latest output); a build
+          # before the first run falls back to the committed seed output so the export is never empty
           mkdir -p apps/app/public/data/latest
-          cp -R pipeline/out-ci/. apps/app/public/data/latest 2>/dev/null || echo "no pipeline output in CI; web build without data"
+          if git fetch --depth 1 origin data 2>/dev/null; then
+            mkdir -p /tmp/datarepo && git archive FETCH_HEAD latest | tar -x -C /tmp/datarepo
+            cp -R /tmp/datarepo/latest/. apps/app/public/data/latest
+            echo "data from the data branch: $(python3 -c 'import json;print(json.load(open("apps/app/public/data/latest/summary.json"))["run_date"])')"
+          else
+            cp cota-seed/data/model_output/summary.json apps/app/public/data/latest/summary.json
+            cp -R cota-seed/data/model_output/es apps/app/public/data/latest/es
+            cp -R cota-seed/data/model_output/en apps/app/public/data/latest/en
+            mkdir -p apps/app/public/data/latest/map && cp cota-seed/data/model_output/map_forecast.json apps/app/public/data/latest/map/forecast.json
+            echo "no data branch yet: seed output bundled"
+          fi
           npm run export:web -w app
       - name: Service worker checks and data budget
         run: |
