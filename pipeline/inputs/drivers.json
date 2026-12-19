@@ -1,0 +1,8 @@
+{
+ "issued": "2026-12-18",
+ "enso": {"class": "very_strong", "note": "NOAA CPC 10 Dec 2026: El Niño Advisory; very strong event likely through Dec-Feb, peaking in the next month or two, weakening in Mar-May 2027.", "source": "https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso_advisory/ensodisc.shtml"},
+ "pantanal": {"class": "low", "ladario_m": 1.54, "ladario_date": "2026-12-17", "trend_14d_m": -0.05, "note": "Ladário well below its flood range and slowly falling: no big Pantanal pulse building yet.", "source": "DMH station table (Puerto Ladario - Brasil)"},
+ "official": {"issued": "2026-12-14", "source": "DMH Boletín hidrológico 14 dic 2026", "dates": ["2026-12-21", "2026-12-28"],
+              "stations": {"bahia-negra": [4.19, 4.31], "concepcion": [8.07, 8.17], "asuncion": [7.17, 7.72], "alberdi": [7.78, 7.93], "pilar": [7.57, 7.87]},
+              "foro": "IV Foro Hidroclimático (11 Dec 2026): Asunción maximum for Dec-Feb in the 7.80-8.20 m range (2015 analogue)."}
+}

@@ -1,0 +1,2 @@
+[console_scripts]
+cota-run = cota_pipeline.run_all:main

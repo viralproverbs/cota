@@ -1,0 +1,227 @@
+# Cota — build plan
+
+Status: **draft for approval**, written 18 Dec 2026 after reading `COTA_PROMPT.md`, the whole `cota-seed/` folder, the two prototypes and the DMH mirror that feeds the seed. No code written yet.
+
+How to read this: section 1 is what I checked and what it changes. Sections 2–4 are the architecture, the data model and the flood engine. Section 5 is the milestone order with what "done" means for each. Section 6 lists every decision I made where the brief left room. Section 7 is the questions only you can answer. Everything else is reference.
+
+---
+
+## 1. What I verified in the seed
+
+- **The prompt and the copy in the seed are the same** except the seed's copy names the event file (`es/events.json`) and lists the "peak-day only" floods as 1905, 1919, 1931 and 1988. The seed is right: 1966 is not in the event list; 1919 and 1988 are. I follow the seed's list.
+- **Readings.** `stations_daily.csv` holds 31 stations from 24 Feb 2023 to 18 Dec 2026 (1,394 days, interpolated up to 4-day gaps). `hist_windows.csv` holds 12,960 readings for 12 gauges across seven past flood seasons, but coverage is uneven: Humaitá and Ladário only in 2019, Isla Margarita from 2016, Alberdi from 1992. That decides how each replay is built (section 4.4).
+- **Model outputs** reproduce the regression numbers in the brief: median crest 9.144 m (8.757–9.734) on 9 Jan 2027, 65.3 % above 9.01 m, back below 7.5 m on 8 Apr 2027. A re-run on this Mac reproduces the seed exactly (section 8).
+- **Fits.** 11 gauges are carried from Asunción (Puerto Antequera is fitted but dropped downstream). Rosario and Itá Enramada hit new records on 18 Dec 2026; Itá Enramada and Humaitá have short records (the map must not colour them red).
+- **Flood layers.** 20 one-degree GeoTIFFs, 50 MB, three bands as documented. `make_tiles_all.py` already samples source cells directly (the fix for the 1° holes) and builds z7–z12 by lower-median downsampling. The z12 tile is 30 m ≈ 1 pixel at Asunción's latitude, so past z12 the engine interpolates.
+- **DMH source.** The seed's readings come from `github.com/zezzi01/monitor-rio`, which scrapes `meteorologia.gov.py/nivel-rio/indexconvencional.php` hourly from GitHub Actions and stores per-station history JSON. The DMH page answers normally today. The mirror has no licence file and a single owner, so Cota must scrape the DMH itself and treat the mirror as a fallback, not the other way round.
+- **The live map artifact** needs your claude.ai sign-in; the browser pane here is signed out, so I read `flood_map.html` and the Spanish page instead (the Spanish page runs locally from the seed data). The map's colouring maths (`buildColors`, `lut`, the zoomed-in interpolation in `paint`) is small and portable: about 60 lines.
+- **Tooling on this Mac.** Node 26, Python 3.10 with numpy and pandas, `gh` and `git`. Missing: rasterio, scipy, scikit-image, the Supabase CLI, Expo/EAS. Milestone 1 installs what it needs in a Python venv and the repo, not globally.
+- **Accounts.** Your Supabase org already has two projects (IDPA Paraguay, Nmine). A third project is the clean choice but is normally beyond the free tier (question 1).
+
+---
+
+## 2. Architecture
+
+Suggested stack accepted, with these specifics.
+
+### 2.1 Repository layout (one monorepo)
+
+```
+cota/
+  apps/app/            Expo (SDK 54, Expo Router, TypeScript): iOS, Android, web
+  packages/engine/     flood engine: pure TS, no React. LUT, colours, interpolation, tap-a-spot maths. Tested against the prototype.
+  packages/data/       typed clients for Supabase and the static JSON on R2, offline cache
+  packages/i18n/       es / gn / en strings; gn strings carry a "reviewed" flag
+  pipeline/            Python package (ported from cota-seed/pipeline): models, DMH fetch, inputs, scoring, alerts
+  tiles/               terrain and flood tile builders (ported from cota-seed/terrain/scripts), run offline, output PMTiles
+  supabase/            migrations, seed scripts, edge functions, RLS policies
+  routing/             Valhalla config, Docker compose, flood-exclusion exporter
+  cota-seed/           the seed, unchanged, as the reference the tests compare against
+  PLAN.md  README.md  LICENSE
+```
+
+### 2.2 App
+
+- **Expo SDK 54** on the New Architecture (required by MapLibre React Native v11; SDK 54 is the last SDK where the old architecture is even optional). Expo Router for file-based screens, TypeScript strict.
+- **Map component** `<CotaMap>` with two implementations behind one props interface: MapLibre GL JS v5 on web, `@maplibre/maplibre-react-native` v11 on native. Both read the same style JSON.
+- **Flood layer on native:** MapLibre Native exposes no custom GPU layer through React Native, so the per-frame colouring the prototype does cannot be ported one-to-one. Plan: Milestone 3 ships the Map screen on native inside a WebView running the exact web map (same bundle, same engine, one codebase), while the rest of the app is native. At the end of Milestone 3 I measure WebView vs a native alternative (an `expo-gl` offscreen render fed to a MapLibre image source, or pre-coloured tiles for a small set of key dates) on a real iPhone and a cheap Android, and we decide then. This is the one architectural point I am least sure of, and I would rather measure than guess.
+- **Offline:** on web a service worker caches the app shell, the last forecast, the last 6 months of readings and the tiles viewed; on native `expo-file-system` holds the same JSON and MapLibre Native's offline packs hold the tiles for saved places. The forecast JSON carries its run date so stale data is always labelled stale.
+- **State:** TanStack Query for fetch and cache; Zustand for timeline state (day, scenario, band, mode). No Redux.
+- **Charts:** a small SVG chart component of our own (as the prototype does) so it works on web and native alike and stays light.
+
+### 2.3 Data flow and hosting
+
+```
+DMH pages ──► pipeline (GitHub Actions, daily + 3×/day in flood season)
+                 │  readings, run log      ┌──► Supabase Postgres (readings, forecasts, runs, events, reports…)
+                 │  forecast JSON ─────────┼──► Cloudflare R2  (/runs/<date>/map_forecast.json, /latest.json)
+                 │  alerts ────────────────┴──► Expo push
+tiles/ (manual, rare) ─► PMTiles ─► R2 (basemap, hillshade, contours, flood data, past-flood outlines)
+app (Cloudflare Pages / stores) ◄── R2 static JSON + PMTiles (fast path) and Supabase (reports, places, realtime)
+routing/ Valhalla on a small VPS ◄── per-day flood polygons from the pipeline + live reports from Postgres
+```
+
+- **Fast path is static.** Everything a viewer needs on first open (latest forecast, 6-month readings, gauges, events) is one or two JSON files on R2 behind Cloudflare's CDN. Supabase is read only for live things (reports, shelters) and written only by the pipeline and by report submission. This keeps the map usable when Supabase is slow or paused, and keeps the free tier's egress small.
+- **Staging and production:** two Supabase projects are too expensive; instead one project with two schemas is wrong for RLS. Decision: one Supabase project for production; staging = Supabase CLI local stack (Docker) plus a `staging` Cloudflare Pages deployment and an R2 `staging/` prefix. Production writes happen only from the main branch's scheduled workflow.
+- **Secrets** live in GitHub Actions secrets and Cloudflare, never in the repo. The app ships only the anon key.
+
+### 2.4 Basemap
+
+- Vector basemap from **Protomaps** daily planet builds, extracted to a Paraguay-river bounding box (about −59.1 to −56.8 lon, −27.7 to −19.9 lat, plus a margin for Asunción's metro area) with `pmtiles extract`. One file of roughly 150–300 MB on R2, served with range requests. Styled from the Protomaps "light" basemap with our colours, Spanish labels (`name:es` then `name`), and the typographic ranks from `places.json` merged in so label priority matches the prototype.
+- **Terrain look from `topo_tiles.py`:** hill shading comes from a terrain-RGB (Terrarium) raster PMTiles built from FABDEM, rendered as a MapLibre `hillshade` layer (GPU, both platforms); hypsometric tint from the same source via `raster-color`; **contours** precomputed with GDAL into vector PMTiles at 2/5/10/20 m intervals by zoom (vector contours work on native, the web-only `maplibre-contour` does not). Water polygons and roads come from the Protomaps data (OSM), so one source feeds the basemap and the routing.
+- Sentinel-2 imagery stays as an optional "Satélite" toggle fetched on demand from Planetary Computer, never cached offline.
+- Attribution: OpenStreetMap/Overture (ODbL), Protomaps, FABDEM (CC BY-NC-SA), Copernicus, JRC, DMH, ESA.
+
+### 2.5 Backend (Supabase)
+
+Postgres 17 with PostGIS, RLS on every table, anon read on public tables, writes through edge functions or the pipeline's service key. Realtime on `reports`. Storage bucket `report-photos` (private; public URLs only after moderation). Edge functions: `submit-report`, `vote-report`, `register-place` (saves a place + push token), `admin-moderate`. Rate limits per device key in Postgres (token bucket table), plus Cloudflare rate limiting in front.
+
+### 2.6 Routing
+
+**Valhalla**, self-hosted in Docker on a small VPS, OSM Paraguay extract from Geofabrik refreshed weekly. Why Valhalla over GraphHopper:
+
+- Valhalla routes on tiled graphs with dynamic costing and no contraction-hierarchy precomputation, so `exclude_polygons` and per-request costing changes work at full speed without rebuilding anything. GraphHopper's speed-ups (CH/LM) are prepared per profile; custom models with large or frequently changing areas either fall back to slow flexible mode or hit the server-side size limit on custom-model areas.
+- Valhalla has pedestrian, bicycle, motorcycle, auto and bus costings out of the box and returns turn-by-turn manoeuvres in Spanish.
+- Valhalla's `exclude_polygons` has configurable service limits (`service_limits.*.max_exclude_polygons_length`); we raise them and keep polygons small by sending only the flooded polygons within the route's bounding box plus a margin.
+
+Flood exclusions are built daily by the pipeline: the flood extent for today (and for the chosen forecast date, Typical outcome) is polygonised, simplified, intersected with the road network, and stored as `flooded_segments` (PostGIS) and as a compact GeoJSON on R2. Live reports with enough confidence add their own small polygons. "Bus" in v1 means Valhalla's bus costing on roads; real bus lines need a GTFS feed for Asunción, which I will look for in Milestone 7.
+
+### 2.7 Pipeline
+
+A Python package with `pyproject.toml`, pinned numpy/pandas, `pytest`, run by GitHub Actions on a schedule. Steps, each logged into the `runs` table with its inputs' hashes:
+
+1. **Fetch DMH** directly: the station table page and per-station history pages (the station codes and URL pattern are what monitor-rio uses). Polite: one request per second, cached, retries with backoff. Fallback 1: the monitor-rio mirror's JSON. Fallback 2: yesterday's readings with a "stale" flag and an alert to you. Admin form for typed-in readings (the seed's `extra_readings.json`).
+2. **Refresh inputs:** rain from Open-Meteo (free for non-commercial use, which matches FABDEM's terms; basin grid points, 16-day forecast, turned into the seed's `events / rate_cap / rate_floor` by the same size rules); Paraná from INA's public forecast page/API for Corrientes; Pantanal from the Ladário row of the DMH table (already scraped) plus ANA Hidroweb where allowed; El Niño class from NOAA CPC's weekly ONI and advisory. Everything the automation cannot parse falls back to the last value, flags it, and the admin form can override it.
+3. **Run both models** exactly as the seed does (`flood_model2` → `stations_forecast` → `map_data`), with the fixed seed. Same inputs, same outputs; the regression test asserts the 18 Dec numbers from the seed's inputs.
+4. **Write** readings and forecasts to Postgres, forecast JSON to R2 under `/runs/<run_id>/` and `/latest/`.
+5. **Score** every past forecast whose target date has arrived, per gauge, scenario and lead time, into `forecast_scores`.
+6. **Flood extents and alerts:** per-day stage LUT (tiny), flooded road segments for today and the forecast, and alerts for saved places (first-flood date moved by more than N days, margin under a threshold, chance crossed 50 %).
+7. **Health:** ping a healthcheck; fail loudly if DMH data is older than 36 h, a step raises, or Asunción's median crest moved more than 0.5 m since yesterday (threshold adjustable).
+
+### 2.8 Monitoring and moderation
+
+Healthchecks.io (free) pings from the workflow, GitHub Actions failure e-mails, and a daily summary message to you (channel is question 9). Moderation: confidence score = reporter trust × confirmations − clears, decays with age by report type (a flooded street fades over hours, a closed bridge over days); automatic expiry; takedown queue and ban list in an admin screen behind Supabase auth (you and whoever you name); photos are not shown publicly until a moderator approves them in v1, with automatic face/plate blurring as a later upgrade; no free text between users, only typed report categories and an optional short note that is moderated.
+
+---
+
+## 3. Data model
+
+Tables (all with `created_at`, sources and RLS):
+
+| Table | Holds |
+|---|---|
+| `gauges` | id, name, river, lat/lon, chainage km, zero m a.s.l. with source, record level and date, record length class, DMH code |
+| `readings` | gauge_id, date, level_m, source (`dmh`, `mirror`, `manual`, `hist_scrape`), fetched_at. Every reading we ever collect, including the seven past floods. Unique on (gauge, date, source); a view picks the best source per day |
+| `runs` | run_id, run_at, code version, input hashes, `rain_outlook`, `parana_outlook`, `drivers` JSON, DMH data age, status, summary |
+| `forecasts` | run_id, gauge_id, scenario, date, p10/p50/p90. About 11 × 5 × 257 rows per run |
+| `forecast_summaries` | run_id, gauge, scenario: crest p10/50/90, crest date, p_record, below-7.5 dates, tested errors |
+| `forecast_scores` | run_id, gauge, lead_days, forecast p50/p10/p90, observed, error. Filled when the day arrives |
+| `official_forecasts` | issuer (DMH, Foro, INA), issued date, target date, gauge, value or range, source URL, observed outcome. Seeded from `track.json` |
+| `events` | past floods since 1905: year, peak, date, ENSO, Pantanal, type, people affected, sources, `method` (`readings` or `reconstructed`), replay start/end, which gauges were observed and which interpolated |
+| `event_outlines` | event_id, GeoJSON of highest water, area km², satellite check scores |
+| `validation` | per area and date: satellite hit rate, seen-wet, CSI, km²; past-flood checks against JRC and Landsat |
+| `shelters` | name, type, lat/lon, capacity, status, source, last checked |
+| `defences` | dikes and defence lines as lines/polygons with design level and source |
+| `reports` | device_key hash, type, depth class, lat/lon (rounded to ~30 m), note, photo path, status, confidence, expires_at, geom |
+| `report_votes` | report_id, device_key hash, vote (confirm/clear), created_at |
+| `devices` | device_key hash, trust score, push token, locale, banned, created_at |
+| `places` | device_key hash, label, lat/lon, flood level q, ground, last alert state |
+| `alerts_sent` | place_id, run_id, kind, sent_at, payload |
+| `flooded_segments` | run_id, date, scenario, osm way id, geom, source (`model`, `report`) |
+| `rate_limits` | device_key hash, bucket, tokens, refilled_at |
+
+Seeded in Milestone 1 from `cota-seed/data/`: gauges and datums, all readings (`stations_daily.csv` + `hist_windows.csv`), the 18 Dec run with its inputs, forecasts and summaries, events, the official-forecast track record, and the satellite validation.
+
+---
+
+## 4. The flood engine
+
+### 4.1 Data tiles
+The three-band 30 m layers become one raster PMTiles (PNG, z7–z12) built by the ported `make_tiles_all.py`, covering the full bounding box with no hand-picked list. New test: every z12 tile that straddles a 1° line has data on both sides of it. A second test compares a sample of tile pixels with the GeoTIFF source cell.
+
+### 4.2 Per frame
+Input: a date and a level at each gauge. `lut(levels)` interpolates along the river by chainage into 128 ten-kilometre bins (ported unchanged). `buildColors(now, then)` fills a 128 × 256 table of colours plus the "cut off" flag, exactly as the prototype, so the same table drives every tile. On the web the table is a 128 × 256 RGBA texture uploaded once per frame and the custom WebGL layer samples `code`, `chainage`, `ground` and `pond` from the data tile and the colour from the texture: scrubbing costs one 128 KB texture upload per frame and no CPU per pixel, which is how we reach 30 fps on a mid-range phone. Zoomed past z12, the shader interpolates the flood **level code** between the four neighbouring cells and treats 255 as high ground, the same rule as `paint()`; tests pin the result to the prototype on a fixed set of pixels and dates.
+
+### 4.3 Levels per day, three sources, one engine
+- Past 6 months and today: observed readings from `readings`, gaps filled along the river with a flag.
+- Forecast: `forecasts` for the chosen scenario and band.
+- Past floods: readings from `hist_windows` for the event's window; gauges missing on a day are interpolated along the river from the gauges that have data, and the card says which. Older floods (1905, 1919, 1931, 1988): one "peak day" frame, Asunción's peak plus the other gauges reconstructed with `fits.json` (the `level` fits with lag), labelled "reconstruido" wherever shown.
+
+### 4.4 Compare overlays
+For each past flood with daily data, the highest water per chainage bin gives a stage profile; the pipeline thresholds the layers against it, polygonises, simplifies and writes `event_outlines` as GeoJSON on R2 (a few hundred KB per flood). The tap card reads the same per-bin peak profile to say "en 1983 el agua llegó a 1,4 m aquí".
+
+### 4.5 Confidence per area
+A static per-reach confidence (high: Asunción, Villeta, Concepción; medium: Rosario; low: Alberdi, Pilar to Humaitá, north of Concepción, behind dikes) rendered as a thin hatched band on the map's edge legend and in words on the tap card and About screen. It is data (`validation`), not hard-coded.
+
+---
+
+## 5. Milestones
+
+Order as in the brief. Each ends with: app runs on web (and native from Milestone 3), tests green, `PLAN.md` updated, phone-sized screenshots and a short change list for you, a commit per working step.
+
+1. **Foundation.** Repo, monorepo tooling (pnpm), Expo app shell with the seven screens as placeholders and i18n (es default), Supabase migrations and seed from the seed data, pipeline package with the regression test and a `run_all` that reproduces `summary.json`, CI (lint, type-check, pytest, vitest), staging web deploy to Cloudflare Pages (after your go-ahead on the account). Deliverable you can see: the app at a staging URL showing live numbers from the database.
+2. **River and History screens.** Gauge list with today, 24 h change and 6-month chart with the forecast band joined; gauge detail with record, method and tested error; Asunción model outputs (crest, record odds, below 7.5 m, routed 1–14 days, drivers); official bulletin values; History list from `events` with the "40-year cycle" and the official track record written plainly; charts of this year vs 1983/1992/2014/2016/2019. Numbers must match the seed files to the cent.
+3. **Map v1.** Basemap (Protomaps + hillshade + contours), flood PMTiles, the engine with the continuous timeline (past 6 months → today → forecast), scenario and outcome pickers, gauge labels (red only for long records), toggles, tap-a-spot. Native via WebView, then the measured decision. Tested on your iPhone and a cheap Android. No missing tiles at any zoom is a test, not a hope.
+4. **Past floods on the map.** Replay picker, interpolation with disclosure, reconstructed peak-day floods, compare outlines, satellite checks per past flood (JRC monthly water and Landsat near peaks) published per area.
+5. **Pipeline in production.** Scheduled runs, DMH scraper with fallbacks, input automation (rain, Paraná, ENSO, Pantanal) with the admin override form, forecast scoring, alerts to you, healthchecks.
+6. **My places and push alerts.** Saved places, margins, chance and earliest date, past floods that reached them, push via Expo with the alert rules above.
+7. **Community reports, then routing.** Reports with photos, confirmations, trust, expiry, admin queue; then Valhalla with flood exclusions, route preview and hand-off to Google Maps/Waze with "No cruces calles inundadas"; then in-app navigation (voice, rerouting, background location) only once the first two are solid.
+8. **Offline, Guaraní, accessibility, performance.** Service worker and native caches, offline packs for saved places, reviewed Guaraní, screen-reader and large-text pass, colour-blind palette check, 3 G budget verified on device.
+9. **Store builds.** EAS Build, TestFlight and Play internal testing, listings in Spanish and English, privacy policy page, launch checklist.
+
+**Data budget per session (target, to be measured in Milestone 3 and enforced in 8):** first open on 3 G under 3 MB (app shell ≈ 400 KB gzipped, latest forecast + readings ≈ 120 KB, basemap for one city view ≈ 1.5 MB, flood tiles ≈ 300 KB); timeline scrubbing zero network; a typical 10-minute session under 6 MB; repeat opens under 300 KB thanks to caching.
+
+---
+
+## 6. Decisions made where the brief left room
+
+1. **Spanish-first strings with Guaraní as a third locale from day one** in the i18n package, each Guaraní string tagged `reviewed: false` until a person marks it, and the app showing Spanish for any unreviewed string.
+2. **Static JSON on R2 as the app's primary read path**, Supabase for live and per-user data (section 2.3). Cheaper, faster, more robust.
+3. **One production Supabase project; staging is the local Supabase stack plus a staging Pages deploy.** Two cloud projects double the cost for little gain at this stage.
+4. **Native map starts in a WebView**, decision point at the end of Milestone 3 with measurements.
+5. **Protomaps PMTiles** rather than OpenFreeMap: we control the file, it works offline, and the same OSM extract feeds routing.
+6. **Vector contours precomputed**, hillshade on the GPU from terrain-RGB.
+7. **Valhalla** for routing (section 2.6).
+8. **Open-Meteo** for rain, matching the non-commercial status FABDEM already imposes.
+9. **Scrape the DMH directly, mirror as fallback.**
+10. **Reports store location rounded to ~30 m** (one grid cell), never the raw fix; device key is a random UUID hashed server-side; no analytics SDK in v1.
+11. **Photos hidden until moderated** in v1; automatic blurring later.
+12. **Repository licence:** code under MIT, data and model outputs under CC BY-NC-SA 4.0 because FABDEM forces non-commercial downstream. You may prefer a different split (question 6).
+13. **Timeline range:** past 6 months fixed, forecast to the model's end (31 Aug 2027 this season). The slider marks today; observed days solid, forecast dashed with the band.
+14. **Gauge red rule:** red when above the record only for gauges with records older than ten years; short records show "récord corto" as the prototype does.
+15. **Tests pinned to the prototype:** a fixture of 200 pixels × 12 dates × 5 scenarios computed by running the prototype's functions in Node, and the engine must match to the byte.
+
+---
+
+## 7. Open questions for you
+
+Cost, accounts and legal first; nothing in Milestone 1 needs money except possibly the database.
+
+1. **Supabase project.** Create a new project "Cota" (recommended; region São Paulo). Your org already has two projects, so a third is usually a paid tier. Pay, or reuse the "IDPA Paraguay" project with a separate schema (cheaper, messier)?
+2. **Repository.** Where does the code live? A folder on this Mac (name it and I move the session there), and a GitHub repo (which account, public or private?). Public repos get free Actions minutes and match the transparency goal; private is fine for the first weeks.
+3. **Domain.** `cota.com.py` is open to anyone, approved automatically, and registered through the form on nic.py; a yearly fee applies and only you can register it. Nothing needs it before Milestone 9, but registering early protects the name.
+4. **Routing server.** A VPS for Valhalla (about USD 6–15 a month) is needed from Milestone 7. OK in principle?
+5. **Store accounts.** Apple Developer (USD 99 a year) and Google Play (USD 25 once) for Milestone 9.
+6. **Licence and money.** Confirm Cota stays free with no ads and no company earning from it. If that could change, FABDEM must be licensed from Fathom or the layers rebuilt on Copernicus GLO-30, and that is a multi-day rebuild best decided early.
+7. **Legal entity and data protection.** Paraguay's Ley 7593/2025 (personal data) was promulgated 27 Nov 2025 and applies fully from November 2027 after a 24-month transition; regulations are still pending. It requires a lawful basis, minimisation, security and a data-protection officer for obliged parties. Cota collects very little (device key, rounded report locations, optional push token), but it needs a named responsible party and contact on the privacy page. Who is that: you personally, or an association?
+8. **Guaraní reviewer.** Do you know someone who can review translations? If not I will mark everything "pendiente de revisión" and ship Spanish-only until then.
+9. **Alerts to you.** Where should failure and daily summaries go: e-mail, Telegram, WhatsApp? E-mail is the zero-cost default.
+10. **DMH politeness.** The mirror polls hourly. I propose daily at 09:00 Asunción plus 3 more pulls a day while any gauge is above its alert level. Agree?
+11. **Satellite imagery toggle.** Keep the on-demand Sentinel-2 "Satélite" base (free via Planetary Computer, needs network) or drop it to keep the app simpler?
+12. **Admin access.** Who else, besides you, gets the moderation screen?
+
+---
+
+## 8. Reproducibility check
+
+Done on this Mac (Python 3.10, numpy 1.24.4, pandas 2.0.3), 18 Dec 2026: `flood_model2.py` (24 s for 6,000 runs) then `stations_forecast.py` from the seed's inputs reproduce the seed bit for bit. Asunción crest 9.144 m (8.757–9.734), 9 Jan 2027, 65.3 % above 9.01 m, back below 7.5 m on 8 Apr 2027, no-rain crest 8.86 m; all eleven other gauges match `summary.json` to the centimetre. The pipeline package therefore pins these library versions and the regression test asserts these values to three decimals. A model that runs in 24 s can run several times a day without cost worries.
+
+---
+
+## 9. Risks I want you to know about now
+
+- **FABDEM at 30 m in dense city blocks and behind dikes** is the biggest accuracy risk, as the brief says. The 1 m bañados survey request (section 5 of the brief) is drafted in Milestone 4 so it has time to be answered.
+- **The DMH site can change its HTML any day.** The scraper has two fallbacks and tests on saved pages, and a stale-data banner in the app.
+- **The model is a judgement-calibrated stage balance, not a hydraulic model.** The app will always show it as such, with the range and the track record, next to the official bulletin.
+- **Native map rendering** (section 2.2) is the main technical unknown.
+- **Push alerts and background location** bring store review requirements (Play's background-location declaration, iOS "Always" justification); they are scoped to Milestones 6 and 7 so the first store build does not carry them.

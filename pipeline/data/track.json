@@ -1,0 +1,18 @@
+[
+ {"id": "2014-07", "issued_es": "8 jul 2014", "issued_en": "8 Jul 2014", "issued_date": "2014-07-08", "issuer": "DMH", "target_es": "Pico de julio 2014", "target_en": "July 2014 crest", "forecast_m": 7.35, "actual_m": 7.38, "error_m": -0.03,
+  "verdict_es": "Acertó", "verdict_en": "Right", "note_es": "Dijo que el río se estabilizaría y bajaría lento", "note_en": "Said the river would level off and fall slowly", "source": "EFE vía Unitel"},
+ {"id": "2015-07", "issued_es": "24 abr 2015", "issued_en": "24 Apr 2015", "issued_date": "2015-04-24", "issuer": "SEN", "target_es": "Julio 2015", "target_en": "July 2015", "forecast_m": 6.80, "actual_m": 5.64, "error_m": 1.16,
+  "verdict_es": "Muy alto", "verdict_en": "Far too high", "note_es": "Real = máximo de junio 2015", "note_en": "Actual = June 2015 maximum", "source": "ABC Color; INE"},
+ {"id": "2015-12", "issued_es": "fines de 2015", "issued_en": "late 2015", "issued_date": "2015-12", "issuer": "DMH / SEN", "target_es": "Diciembre 2015", "target_en": "December 2015", "forecast_m": null, "actual_m": 7.88, "error_m": null,
+  "verdict_es": "No lo previó", "verdict_en": "Not foreseen", "note_es": "'Ni los peores pronósticos indicaban ~8 m en diciembre'", "note_en": "'Not even the worst forecasts pointed to ~8 m in December'", "source": "Última Hora"},
+ {"id": "2016-06", "issued_es": "22 mar 2016", "issued_en": "22 Mar 2016", "issued_date": "2016-03-22", "issuer": "Foro Hidrometeorológico / SEN", "target_es": "Pico de junio 2016", "target_en": "June 2016 crest", "forecast_m": 8.70, "actual_m": 5.80, "error_m": 2.90,
+  "verdict_es": "Muy alto", "verdict_en": "Far too high", "note_es": "Rango 8,40-9,00; real = máximo de mayo 2016", "note_en": "Range 8.40-9.00; actual = May 2016 maximum", "source": "ABC Color; INE"},
+ {"id": "2019-03", "issued_es": "4 mar 2019", "issued_en": "4 Mar 2019", "issued_date": "2019-03-04", "issuer": "DMH", "target_es": "25 mar 2019", "target_en": "25 Mar 2019", "forecast_m": 3.10, "actual_m": 5.10, "error_m": -2.00,
+  "verdict_es": "Muy bajo", "verdict_en": "Far too low", "note_es": "Real del 28 de marzo; lluvias no previstas", "note_en": "Actual on 28 March; unforeseen rain", "source": "Municipalidad de Asunción"},
+ {"id": "2019-05", "issued_es": "26 may 2019", "issued_en": "26 May 2019", "issued_date": "2019-05-26", "issuer": "DMH", "target_es": "Inicios de junio 2019", "target_en": "Early June 2019", "forecast_m": 8.00, "actual_m": 7.58, "error_m": 0.42,
+  "verdict_es": "Alto", "verdict_en": "Too high", "note_es": "'A este ritmo, 8 m en menos de dos semanas'", "note_en": "'At this rate, 8 m in under two weeks'", "source": "RDN; La Nación"},
+ {"id": "2026-12a", "issued_es": "14 dic 2026", "issued_en": "14 Dec 2026", "issued_date": "2026-12-14", "issuer": "DMH", "target_es": "28 dic 2026", "target_en": "28 Dec 2026", "target_date": "2026-12-28", "forecast_m": 7.72, "actual_m": null, "error_m": null,
+  "verdict_es": "Probablemente bajo", "verdict_en": "Probably low", "note_es": "El río ya llegó a 7,70 m el 18 de diciembre", "note_en": "The river already reached 7.70 m on 18 December", "source": "ABC Color; lecturas DMH"},
+ {"id": "2026-12b", "issued_es": "16 dic 2026", "issued_en": "16 Dec 2026", "issued_date": "2026-12-16", "issuer": "DMH / FIUNA (Mingo)", "target_es": "27 dic 2026", "target_en": "27 Dec 2026", "target_date": "2026-12-27", "forecast_m": 8.90, "actual_m": null, "error_m": null,
+  "verdict_es": "Pendiente", "verdict_en": "Pending", "note_es": "Preliminar", "note_en": "Preliminary", "source": "Última Hora"}
+]

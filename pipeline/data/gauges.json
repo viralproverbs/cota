@@ -1,0 +1,26 @@
+{
+ "offset_dem_minus_local": -0.79,
+ "offset_source": "FABDEM vs local datum at Asunción, open ground (crecidasparaguay validation, github.com/marcioadr88/crecidas-paraguay)",
+ "zero_source_survey": "HidroService-Louis Berger-EIH 1996 (Hidrovía survey), IGM Paraguay",
+ "record_source": "DMH official station table (meteorologia.gov.py/nivel-rio), read 18 Dec 2026",
+ "gauges": {
+  "bahia-negra":    {"name": "Bahía Negra",    "lat": -20.229764, "lon": -58.167569, "chainage": 1203.8, "zero": 77.40, "zero_source": "HidroService-Louis Berger-EIH 1996 (IGBE 76.69 -> IGM Arg 76.56 -> IGM Par +0.84)", "record": 6.95, "record_date": "1982-06-13", "short_record": false},
+  "fuerte-olimpo":  {"name": "Fuerte Olimpo",  "lat": -21.043411, "lon": -57.869614, "chainage": 1045.2, "zero": 73.15, "zero_source": "estimated: water surface between Bahía Negra and Porto Murtinho, Jun-Dec 2026 (IQR 0.13 m)", "record": 9.60, "record_date": "1988-06-09", "short_record": false},
+  "isla-margarita": {"name": "Isla Margarita", "lat": -21.691728, "lon": -57.893181, "chainage": 952.8,  "zero": 71.47, "zero_source": "estimated from Porto Murtinho gauge across the river (official 70.75 IGBE), Jun-Dec 2026", "record": 7.70, "record_date": "2018-03-12", "short_record": true, "record_since": 2015},
+  "vallemi":        {"name": "Vallemí",        "lat": -22.158211, "lon": -57.958864, "chainage": 881.1,  "zero": 69.72, "zero_source": "estimated: water surface between Porto Murtinho and Concepción, Jun-Dec 2026 (IQR 0.10 m)", "record": 8.56, "record_date": "1982-06-24", "short_record": false},
+  "concepcion":     {"name": "Concepción",     "lat": -23.407464, "lon": -57.454594, "chainage": 673.2,  "zero": 65.13, "zero_source": "HidroService-Louis Berger-EIH 1996, IGM Paraguay", "record": 8.66, "record_date": "1992-05-20", "short_record": false},
+  "rosario":        {"name": "Rosario",        "lat": -24.448525, "lon": -57.146,    "chainage": 515.7,  "zero": 58.34, "zero_source": "HidroService-Louis Berger-EIH 1996, IGM Paraguay", "record": 8.40, "record_date": "2026-12-18", "short_record": false},
+  "asuncion":       {"name": "Asunción",       "lat": -25.275981, "lon": -57.640603, "chainage": 373.7,  "zero": 54.04, "zero_source": "HidroService-Louis Berger-EIH 1996; confirmed by CEMIT-UNA survey", "record": 9.01, "record_date": "1983-05-29", "short_record": false},
+  "ita-enramada":   {"name": "Itá Enramada",   "lat": -25.3575,   "lon": -57.6415,   "chainage": 362.0,  "zero": 53.70, "zero_source": "estimated from Asunción by the river's slope (not in datums.json; provisional, map does not use it)", "record": 8.00, "record_date": "2026-12-18", "short_record": true, "record_since": 2026, "map": false},
+  "villeta":        {"name": "Villeta",        "lat": -25.505678, "lon": -57.575511, "chainage": 340.5,  "zero": 52.86, "zero_source": "HidroService-Louis Berger-EIH 1996, IGM Paraguay", "record": 8.94, "record_date": "1983-05-30", "short_record": false},
+  "alberdi":        {"name": "Alberdi",        "lat": -26.182961, "lon": -58.138256, "chainage": 207.0,  "zero": 49.00, "zero_source": "estimated: water surface between Villeta and Pilar, Jun-Dec 2026 (IQR 0.42 m)", "record": 10.14, "record_date": "1992-06-10", "short_record": false},
+  "pilar":          {"name": "Pilar",          "lat": -26.869061, "lon": -58.328864, "chainage": 94.1,   "zero": 46.46, "zero_source": "HidroService-Louis Berger-EIH 1996, IGM Paraguay", "record": 10.05, "record_date": "1983-05-29", "short_record": false},
+  "humaita":        {"name": "Humaitá",        "lat": -27.07,     "lon": -58.50222,  "chainage": 50.7,   "zero": 45.90, "zero_source": "estimated: Alberdi-Pilar water-surface slope carried downstream, Jun-Dec 2026 (IQR 0.35 m)", "record": 7.74, "record_date": "2019-06-07", "short_record": true, "record_since": 2019}
+ },
+ "other_stations": {
+  "puerto-ladario-brasil": {"name": "Ladário (Brasil, Pantanal)", "river": "Paraguay"},
+  "puerto-murtinho-brasil": {"name": "Porto Murtinho (Brasil)", "river": "Paraguay"},
+  "paso-de-patria": {"name": "Paso de Patria (río Paraná)", "river": "Paraná"},
+  "puerto-antequera": {"name": "Puerto Antequera", "river": "Paraguay"}
+ }
+}

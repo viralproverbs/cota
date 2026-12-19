@@ -1,0 +1,14 @@
+{"offset_dem_minus_local": -0.79,
+ "offset_source": "FABDEM vs local datum at Asuncion, open ground (crecidasparaguay validation, github.com/marcioadr88/crecidas-paraguay)",
+ "gauges": {
+  "bahia-negra":   {"chainage": 1203.8, "zero": 77.40, "source": "HidroService-Louis Berger-EIH 1996 (IGBE 76.69 -> IGM Arg 76.56 -> IGM Par +0.84)"},
+  "fuerte-olimpo": {"chainage": 1045.2, "zero": 73.15, "source": "estimated: water surface between Bahia Negra and Porto Murtinho, Jun-Dec 2026 (IQR 0.13 m)"},
+  "isla-margarita":{"chainage": 952.8,  "zero": 71.47, "source": "estimated from Porto Murtinho gauge across the river (official 70.75 IGBE), Jun-Dec 2026"},
+  "vallemi":       {"chainage": 881.1,  "zero": 69.72, "source": "estimated: water surface between Porto Murtinho and Concepcion, Jun-Dec 2026 (IQR 0.10 m)"},
+  "concepcion":    {"chainage": 673.2,  "zero": 65.13, "source": "HidroService-Louis Berger-EIH 1996, IGM Paraguay"},
+  "rosario":       {"chainage": 515.7,  "zero": 58.34, "source": "HidroService-Louis Berger-EIH 1996, IGM Paraguay"},
+  "asuncion":      {"chainage": 373.7,  "zero": 54.04, "source": "HidroService-Louis Berger-EIH 1996; confirmed by CEMIT-UNA survey"},
+  "villeta":       {"chainage": 340.5,  "zero": 52.86, "source": "HidroService-Louis Berger-EIH 1996, IGM Paraguay"},
+  "alberdi":       {"chainage": 207.0,  "zero": 49.00, "source": "estimated: water surface between Villeta and Pilar, Jun-Dec 2026 (IQR 0.42 m)"},
+  "pilar":         {"chainage": 94.1,   "zero": 46.46, "source": "HidroService-Louis Berger-EIH 1996, IGM Paraguay"},
+  "humaita":       {"chainage": 50.7,   "zero": 45.90, "source": "estimated: Alberdi-Pilar water-surface slope carried downstream, Jun-Dec 2026 (IQR 0.35 m)"}}}

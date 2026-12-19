@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cota-pipeline"
+version = "0.1.0"
+description = "Cota daily pipeline: DMH readings, the Asunción ensemble model, every gauge, the flood-map data, dashboards and scoring"
+requires-python = ">=3.10"
+# numpy and pandas are pinned: the ensemble uses a fixed random seed and the
+# regression test asserts the 18 Dec 2026 numbers to three decimals.
+dependencies = [
+  "numpy==1.24.4",
+  "pandas==2.0.3",
+  "requests>=2.31",
+  "beautifulsoup4>=4.12",
+  "lxml>=5",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<9"]
+db = ["psycopg[binary]>=3.1"]
+
+[project.scripts]
+cota-run = "cota_pipeline.run_all:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["cota_pipeline*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crecida del río Paraguay 2026–27</title>
+<meta name="claude:search" content="Página en español sobre la crecida del río Paraguay en Asunción en 2026-27: nivel actual de los hidrómetros, pico más probable, probabilidad de superar el récord de 1983, cuándo vuelve a bajar de 7,5 metros y escenarios. Gráficos interactivos que se leen manteniendo el dedo, historial de grandes crecidas desde 1905 y aciertos de los pronósticos oficiales. Parecido a un boletín hidrológico o un tablero de crecidas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--teal:#0b5d63;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e8eeee);
+--color-fg:var(--ink);--color-fg-muted:light-dark(#4f5a5e,#9fb0b2);--color-bg:var(--bg);--color-panel:light-dark(#f6f8f8,#132024);--color-border-line:light-dark(#dfe5e6,#24363a);
+--color-ok:light-dark(#0b5d63,#5cc0c6);--color-warn:light-dark(#b45309,#f0a35b);--color-bad:light-dark(#b42318,#ff8a7a);
+--font-anthropic-sans:Inter,system-ui,sans-serif;--font-anthropic-serif:"Libre Caslon Text",Georgia,serif;
+--cds-font-size-caption:13px;--cds-font-size-body:16px;--cds-font-size-heading:21px;--cds-font-size-title:clamp(30px,5vw,46px);--cds-font-weight-medium:600;
+--cds-gap-xs:4px;--cds-gap-sm:8px;--cds-gap-md:14px;--cds-gap-lg:20px;--cds-gap-xl:32px;--cds-pad-xs:4px;--cds-pad-sm:8px;--cds-pad-md:12px;--cds-pad-lg:18px;--cds-pad-xl:28px;--cds-radius:6px;
+--cds-chart-muted:light-dark(#b9c4c6,#43575b);--cds-chart-status-critical:light-dark(#b42318,#ff8a7a);--cds-chart-grid:light-dark(#eef2f2,#1b2a2e);--cds-chart-axis:light-dark(#9aa7a9,#56696d);--cds-chart-reference:light-dark(#6b7a7d,#8da0a3);
+--cds-text-secondary:light-dark(#4f5a5e,#9fb0b2);--cds-surface-popover:light-dark(#ffffff,#162428);--cds-border:light-dark(#d5dddf,#2c4146);--cds-shadow-popover:0 6px 24px rgba(0,0,0,.18)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--font-anthropic-sans);overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px 48px}
+.pf header{background:var(--teal);color:#fff;margin:0 -16px;padding:40px max(16px,calc((100vw - 1208px)/2)) 36px}
+.pf header h1{color:#fff;font-size:var(--cds-font-size-title);line-height:1.05;max-width:22ch}
+.pf header .lede{color:#e6f2f2;font-size:18px;margin-top:14px;max-width:62ch}
+.pf header b{color:#fff}
+.dash-select{font:inherit;font-size:16px;padding:10px 12px;border-radius:6px;border:1px solid var(--color-border-line);background-color:var(--color-panel);color:var(--ink);min-height:44px}
+#intro{border-left:4px solid var(--teal)}
+footer{color:var(--color-fg-muted);font-size:13px;margin-top:32px}
+</style>
+<style>
+.pf{display:flex;flex-direction:column;gap:var(--cds-gap-xl);font-family:var(--font-anthropic-sans);color:var(--color-fg)}
+.pf h1{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0}
+.pf h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0 0 var(--cds-gap-xs)}
+.pf h3{font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium);margin:0}
+.pf p{margin:0;line-height:1.5}
+.pf .lede{font-size:var(--cds-font-size-body);max-width:62rem}
+.pf .muted{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.pf .num{font-variant-numeric:tabular-nums}
+.pf .card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);display:flex;flex-direction:column;gap:var(--cds-gap-sm);min-width:0}
+.pf .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:var(--cds-gap-md)}
+.pf .big{font-family:var(--font-anthropic-serif);font-weight:400;font-size:2.2rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.pf .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(20rem,1fr));gap:var(--cds-gap-md)}
+.pf .grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:var(--cds-gap-md)}
+.pf .chart{position:relative;width:100%;min-height:320px}
+.pf .chart.short{min-height:260px}
+.pf .chart svg{display:block;overflow:visible;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:pan-y}
+.pf .chart text{fill:var(--cds-text-secondary);font-size:var(--cds-font-size-caption);font-family:var(--font-anthropic-sans)}
+.pf .chart .axis line,.pf .chart .axis path{stroke:var(--cds-chart-axis)}
+.pf .chart .grid line{stroke:var(--cds-chart-grid)}
+.pf .chart .grid path{display:none}
+.pf .chart .ref{stroke:var(--cds-chart-reference);stroke-dasharray:4 3}
+.pf .chart text.reflab{fill:var(--color-fg-muted)}
+.pf .tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:var(--cds-pad-sm);font-size:var(--cds-font-size-caption);line-height:1.45;max-width:min(270px,90%);z-index:5}
+.pf .tip .tt{font-weight:var(--cds-font-weight-medium);color:var(--color-fg);margin-bottom:2px}
+.pf .tip .kvr{display:flex;justify-content:space-between;gap:12px;font-variant-numeric:tabular-nums}
+.pf .tip .kvr span:first-child{color:var(--color-fg-muted)}
+.pf .tip .nt{color:var(--color-fg-muted);margin-top:4px;white-space:normal}
+.pf .tip b{font-weight:var(--cds-font-weight-medium)}
+.pf .legend{display:flex;flex-wrap:wrap;gap:var(--cds-gap-md);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.pf .legend span{display:inline-flex;align-items:center;gap:6px}
+.pf .sw{width:12px;height:12px;border-radius:2px;display:inline-block;background:var(--cds-chart-muted)}
+.pf .sw.line{height:3px;border-radius:0}
+.pf .sw.dash{height:0;border-top:2px dashed var(--cds-chart-reference);background:none}
+.pf .tablewrap{overflow-x:auto}
+.pf table{border-collapse:collapse;width:100%;font-size:var(--cds-font-size-caption);font-variant-numeric:tabular-nums}
+.pf th,.pf td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--color-border-line);vertical-align:top}
+.pf th{color:var(--color-fg-muted);font-weight:var(--cds-font-weight-medium)}
+.pf td.r,.pf th.r{text-align:right}
+.pf .row{display:flex;flex-wrap:wrap;gap:var(--cds-gap-sm);align-items:center;justify-content:space-between}
+.pf .scen h3{display:flex;gap:8px;align-items:center}
+.pf .tag{font-size:var(--cds-font-size-caption);border:1px solid var(--color-border-line);border-radius:999px;padding:1px 8px;color:var(--color-fg-muted)}
+.pf .kv{display:grid;grid-template-columns:auto auto;gap:2px var(--cds-gap-md);font-size:var(--cds-font-size-caption);justify-content:start}
+.pf .kv dt{color:var(--color-fg-muted)}.pf .kv dd{margin:0;font-variant-numeric:tabular-nums}
+.pf ul{margin:0;padding-left:1.2rem;line-height:1.5}
+.pf li{margin:2px 0}
+.pf details summary{cursor:pointer;font-weight:var(--cds-font-weight-medium)}
+.pf details[open] summary{margin-bottom:var(--cds-gap-sm)}
+.pf .warn{color:var(--color-warn)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="pf" data-read lang="es">
+
+<header id="top">
+  <h1>Crecida del río Paraguay 2026–27: qué puede pasar en Asunción</h1>
+  <p class="lede">El río marcó <b data-draw="val" data-source="stations" data-field="today_m" data-where="station=Asunción" data-fmt="m">—</b> m en Asunción el <span data-draw="val" data-source="stations" data-field="date" data-where="station=Asunción" data-fmt="date">—</span>, después de subir <b data-draw="val" data-source="rise30" data-fmt="m">—</b> m en 30 días. Lo más probable es que llegue a su pico de unos <b data-draw="val" data-source="scenarios" data-field="peak_p50" data-where="id=ALL" data-fmt="m">—</b> m alrededor del <b data-draw="val" data-source="scenarios" data-field="crest_date_p50" data-where="id=ALL" data-fmt="date">—</b>, con <b data-draw="val" data-source="scenario_pct" data-field="p_9_01_pct" data-where="id=ALL" data-fmt="pct">—</b> de probabilidad de superar el récord de 1983 (<span data-draw="val" data-source="events" data-field="peak_m" data-where="year=1983" data-fmt="m">—</span> m).</p>
+</header>
+
+<section class="card" id="intro">
+  <h2>¿Qué es esto?</h2>
+  <p>Es una página para entender la crecida del río Paraguay y qué puede pasar en las próximas semanas y meses. La preparó un vecino de la zona con ayuda de inteligencia artificial, usando datos públicos:</p>
+  <ul>
+    <li><b>Las lecturas diarias de los hidrómetros</b> de la Dirección de Meteorología e Hidrología (DMH), desde el Pantanal en Brasil hasta la desembocadura en el Paraná.</li>
+    <li><b>Los pronósticos de lluvia</b> de la DMH y los pronósticos del río Paraná del Instituto Nacional del Agua (INA) de Argentina.</li>
+    <li><b>Las grandes crecidas desde 1905</b>, para comparar qué las causó y hasta dónde llegaron.</li>
+  </ul>
+  <p>Con eso, una computadora simula miles de veranos posibles (más lluvia, menos lluvia, una segunda crecida en otoño) y cuenta cuántas veces el río llega a cada altura. Por eso los resultados son <b>probabilidades y rangos, no una cifra exacta</b>.</p>
+  <p><b>Importante:</b> esto <b>no es un pronóstico oficial</b>. Los pronósticos de más de unas semanas, incluidos los oficiales, se equivocaron por 1 a 3 metros en crecidas pasadas (ver la tabla más abajo). Ante cualquier orden de evacuación, hacé caso a la Municipalidad, a la Secretaría de Emergencia Nacional (SEN) y a la DMH. En una emergencia, llamá al 911.</p>
+  <p class="muted"><b>Cómo leer las alturas:</b> son las del hidrómetro del Puerto de Asunción. Para saber a qué altura sobre el nivel del mar llega el agua, sumá 54,04 m a la lectura (por ejemplo, 9 m en el hidrómetro = unos 63 m sobre el nivel del mar). Si conocés la cota de tu terreno, podés compararla. Con el dedo sobre cualquier gráfico, mantené presionado y deslizá para ver los datos de cada fecha.</p>
+  <p class="muted">Esta página es una foto con datos hasta el <span data-draw="val" data-source="calibration" data-field="value" data-where="item=Fecha de la corrida" data-fmt="date">—</span>. El río cambia todos los días: para el nivel de hoy, mirá la DMH (meteorologia.gov.py).</p>
+</section>
+
+<section id="kpis" class="tiles">
+  <div class="card" id="kpi-now" data-embeddable>
+    <span class="muted">Asunción hoy (DMH)</span>
+    <span class="big"><span data-draw="val" data-source="stations" data-field="today_m" data-where="station=Asunción" data-fmt="m">—</span> m</span>
+    <span class="muted"><span class="warn">+<span data-draw="val" data-source="stations" data-field="change_m" data-where="station=Asunción" data-fmt="m">—</span> m</span> en 24 horas</span>
+  </div>
+  <div class="card" id="kpi-crest" data-embeddable>
+    <span class="muted">Pico más probable</span>
+    <span class="big"><span data-draw="val" data-source="scenarios" data-field="peak_p50" data-where="id=ALL" data-fmt="m">—</span> m</span>
+    <span class="muted">Entre <span data-draw="val" data-source="scenarios" data-field="peak_p10" data-where="id=ALL" data-fmt="m">—</span> y <span data-draw="val" data-source="scenarios" data-field="peak_p90" data-where="id=ALL" data-fmt="m">—</span> m en 8 de cada 10 simulaciones</span>
+  </div>
+  <div class="card" id="kpi-record" data-embeddable>
+    <span class="muted">Probabilidad de superar el récord de 1983</span>
+    <span class="big"><span data-draw="val" data-source="scenario_pct" data-field="p_9_01_pct" data-where="id=ALL" data-fmt="pct">—</span></span>
+    <span class="muted">De llegar a 8,5 m: <span data-draw="val" data-source="scenario_pct" data-field="p_8_5_pct" data-where="id=ALL" data-fmt="pct">—</span></span>
+  </div>
+  <div class="card" id="kpi-below" data-embeddable>
+    <span class="muted">Vuelve a bajar de 7,5 m, lo más probable</span>
+    <span class="big"><span data-draw="val" data-source="scenarios" data-field="below75_p50" data-where="id=ALL" data-fmt="date">—</span></span>
+    <span class="muted">Entre el <span data-draw="val" data-source="scenarios" data-field="below75_p10" data-where="id=ALL" data-fmt="dshort">—</span> y el <span data-draw="val" data-source="scenarios" data-field="below75_p90" data-where="id=ALL" data-fmt="dshort">—</span></span>
+  </div>
+  <div class="card" id="kpi-norain" data-embeddable>
+    <span class="muted">Pico aunque no lloviera más</span>
+    <span class="big"><span data-draw="val" data-source="calibration" data-field="value" data-where="item=Pico si no lloviera más (m)" data-fmt="m">—</span> m</span>
+    <span class="muted">El agua que ya viene bajando desde el norte sigue llegando</span>
+  </div>
+</section>
+
+<section class="card" id="fan-card" data-embeddable>
+  <div class="row">
+    <div>
+      <h2>Hacia dónde va el río</h2>
+      <p class="muted">Nivel diario medido desde septiembre y, desde hoy, el rango donde cae el río en 8 de cada 10 simulaciones hasta fines de agosto de 2027. La línea punteada de las próximas dos semanas es un segundo cálculo, independiente, hecho solo con los hidrómetros de río arriba.</p>
+    </div>
+    <select class="dash-select" id="scen-select" aria-label="Escenario">
+      <option value="ALL">Todas las simulaciones</option>
+      <option value="A">A · Pico rápido</option>
+      <option value="B">B · Verano lluvioso</option>
+      <option value="C">C · Verano extremo</option>
+      <option value="D">D · Doble pico</option>
+    </select>
+  </div>
+  <div class="chart" data-draw="fan" data-source="daily2026 bands events routing"></div>
+  <div class="legend">
+    <span><i class="sw line" data-swatch="1"></i>Medido (DMH)</span>
+    <span><i class="sw line" data-swatch="0"></i>Lo más probable</span>
+    <span><i class="sw" data-swatch="0" data-op="0.22"></i>Rango (8 de cada 10)</span>
+    <span><i class="sw line" data-swatch="2"></i>Control por hidrómetros, 2 semanas</span>
+    <span><i class="sw dash"></i>Récord 1983, pico 2015 y 7,5 m</span>
+  </div>
+</section>
+
+<section id="scenarios">
+  <h2>Cuatro escenarios</h2>
+  <p class="muted" style="margin-bottom:var(--cds-gap-sm)">Cada simulación combina un tipo de verano, un tipo de otoño y lo que pase en el Pantanal. El porcentaje es cuántas simulaciones caen en cada escenario.</p>
+  <div class="grid4">
+    <div class="card scen" id="scen-A">
+      <h3>A · Pico rápido, alivio temprano <span class="tag"><span data-draw="val" data-source="scenario_pct" data-field="weight_pct" data-where="id=A" data-fmt="pct">—</span></span></h3>
+      <p class="muted">Llueve menos después de las tormentas de estos días, un verano como el de 2015-16 y un otoño normal. Igual el agua que ya viene empuja el pico por encima de 8 m.</p>
+      <dl class="kv">
+        <dt>Pico</dt><dd><span data-draw="val" data-source="scenarios" data-field="peak_p50" data-where="id=A" data-fmt="m">—</span> m</dd>
+        <dt>Cuándo</dt><dd><span data-draw="val" data-source="scenarios" data-field="crest_date_p50" data-where="id=A" data-fmt="date">—</span></dd>
+        <dt>Baja de 7,5 m</dt><dd><span data-draw="val" data-source="scenarios" data-field="below75_p50" data-where="id=A" data-fmt="date">—</span></dd>
+        <dt>Supera 1983</dt><dd><span data-draw="val" data-source="scenario_pct" data-field="p_9_01_pct" data-where="id=A" data-fmt="pct">—</span></dd>
+      </dl>
+    </div>
+    <div class="card scen" id="scen-B">
+      <h3>B · Verano lluvioso de El Niño <span class="tag"><span data-draw="val" data-source="scenario_pct" data-field="weight_pct" data-where="id=B" data-fmt="pct">—</span></span></h3>
+      <p class="muted">Más lluvia de lo normal hasta marzo, con una pausa en enero, y un otoño normal. Es el caso base: pico cerca de 9 m a inicios de enero y el río alto hasta el otoño.</p>
+      <dl class="kv">
+        <dt>Pico</dt><dd><span data-draw="val" data-source="scenarios" data-field="peak_p50" data-where="id=B" data-fmt="m">—</span> m</dd>
+        <dt>Cuándo</dt><dd><span data-draw="val" data-source="scenarios" data-field="crest_date_p50" data-where="id=B" data-fmt="date">—</span></dd>
+        <dt>Baja de 7,5 m</dt><dd><span data-draw="val" data-source="scenarios" data-field="below75_p50" data-where="id=B" data-fmt="date">—</span></dd>
+        <dt>Supera 1983</dt><dd><span data-draw="val" data-source="scenario_pct" data-field="p_9_01_pct" data-where="id=B" data-fmt="pct">—</span></dd>
+      </dl>
+    </div>
+    <div class="card scen" id="scen-C">
+      <h3>C · Verano extremo <span class="tag"><span data-draw="val" data-source="scenario_pct" data-field="weight_pct" data-where="id=C" data-fmt="pct">—</span></span></h3>
+      <p class="muted">Se repiten las lluvias de noviembre y diciembre hasta febrero. El récord es lo más probable y el pico se corre a febrero o marzo.</p>
+      <dl class="kv">
+        <dt>Pico</dt><dd><span data-draw="val" data-source="scenarios" data-field="peak_p50" data-where="id=C" data-fmt="m">—</span> m</dd>
+        <dt>Cuándo</dt><dd><span data-draw="val" data-source="scenarios" data-field="crest_date_p50" data-where="id=C" data-fmt="date">—</span></dd>
+        <dt>Baja de 7,5 m</dt><dd><span data-draw="val" data-source="scenarios" data-field="below75_p50" data-where="id=C" data-fmt="date">—</span></dd>
+        <dt>Supera 1983</dt><dd><span data-draw="val" data-source="scenario_pct" data-field="p_9_01_pct" data-where="id=C" data-fmt="pct">—</span></dd>
+      </dl>
+    </div>
+    <div class="card scen" id="scen-D">
+      <h3>D · Doble pico, como 1982-83 <span class="tag"><span data-draw="val" data-source="scenario_pct" data-field="weight_pct" data-where="id=D" data-fmt="pct">—</span></span></h3>
+      <p class="muted">Pico en verano, baja un poco y las lluvias de otoño (abril a junio, típicas del año después de El Niño) traen una segunda crecida desde un nivel ya alto.</p>
+      <dl class="kv">
+        <dt>Pico</dt><dd><span data-draw="val" data-source="scenarios" data-field="peak_p50" data-where="id=D" data-fmt="m">—</span> m</dd>
+        <dt>Segundo pico (otoño)</dt><dd><span data-draw="val" data-source="scenarios" data-field="autumn_peak_p50" data-where="id=D" data-fmt="m">—</span> m</dd>
+        <dt>Baja de 7,5 m</dt><dd><span data-draw="val" data-source="scenarios" data-field="below75_p50" data-where="id=D" data-fmt="date">—</span></dd>
+        <dt>Vuelve a pasar 7,5 m</dt><dd><span data-draw="val" data-source="scenario_pct" data-field="p_back_above75_pct" data-where="id=D" data-fmt="pct">—</span></dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="card" id="above-card" data-embeddable>
+  <h2>¿Cuándo vuelve a bajar de 7,5 m?</h2>
+  <p class="muted">Probabilidad de que el río siga en 7,5 m o más en cada fecha. Lo más probable es que baje de 7,5 m alrededor del <b data-draw="val" data-source="scenarios" data-field="below75_p50" data-where="id=ALL" data-fmt="date">—</b>. Hay un <span data-draw="val" data-source="scenario_pct" data-field="p_back_above75_pct" data-where="id=ALL" data-fmt="pct">—</span> de probabilidad de que después vuelva a subir por encima de 7,5 m en el otoño.</p>
+  <div class="chart short" data-draw="above" data-source="above75"></div>
+  <div class="legend">
+    <span><i class="sw line" data-swatch="0"></i>Todas</span>
+    <span><i class="sw line" data-swatch="1"></i>A · Pico rápido</span>
+    <span><i class="sw line" data-swatch="2"></i>B · Verano lluvioso</span>
+    <span><i class="sw line" data-swatch="3"></i>C · Extremo</span>
+    <span><i class="sw line" data-swatch="4"></i>D · Doble pico</span>
+  </div>
+</section>
+
+<section class="card" id="stations-card" data-embeddable>
+  <h2>El agua sigue bajando desde el norte</h2>
+  <p class="muted">Últimas lecturas de la DMH, desde el Pantanal en Brasil (arriba) hasta el río Paraná (abajo). Concepción subió <span data-draw="val" data-source="stations" data-field="change_m" data-where="station=Concepción" data-fmt="m">—</span> m en el último día y Asunción <span data-draw="val" data-source="stations" data-field="change_m" data-where="station=Asunción" data-fmt="m">—</span> m: lo que sube en Concepción llega a Asunción unos 2 o 3 días después.</p>
+  <div class="chart short" data-draw="stations" data-source="stations"></div>
+</section>
+
+<section class="card" id="upstream-card" data-embeddable>
+  <h2>Todos los hidrómetros desde el 1 de noviembre</h2>
+  <p class="muted">Todo el tramo medio del río subió junto después de las lluvias de fines de noviembre: esta crecida viene de la lluvia sobre Paraguay, no del Pantanal, que casi no se movió (está en sequía). El Paraná en Paso de Patria está subiendo rápido, y eso frena el desagüe del río Paraguay en la desembocadura.</p>
+  <div class="chart" data-draw="upstream" data-source="upstream"></div>
+  <div class="legend">
+    <span><i class="sw line" data-swatch="0"></i>Fuerte Olimpo</span>
+    <span><i class="sw line" data-swatch="1"></i>Vallemí</span>
+    <span><i class="sw line" data-swatch="2"></i>Concepción</span>
+    <span><i class="sw line" data-swatch="3"></i>Asunción</span>
+    <span><i class="sw line" data-swatch="4"></i>Pilar</span>
+    <span><i class="sw line" data-swatch="5"></i>Paso de Patria (Paraná)</span>
+    <span><i class="sw line" data-swatch="6"></i>Ladário (Pantanal)</span>
+  </div>
+</section>
+
+<section id="drivers">
+  <h2>Qué hace que una crecida sea grande</h2>
+  <p class="lede" style="margin-bottom:var(--cds-gap-md)">Las tres crecidas más grandes desde 1905 juntaron varias cosas: lluvias de El Niño sobre Paraguay, el Pantanal lleno río arriba y el Paraná alto frenando el agua en la desembocadura. En 2026 hay mucha lluvia y el Paraná está alto, pero el Pantanal está seco. Eso es lo que, por ahora, frena una crecida todavía mayor.</p>
+  <div class="grid2">
+    <div class="card" id="hist-card" data-embeddable>
+      <h3>Las crecidas más altas en Asunción, 1905–2026</h3>
+      <div class="chart" data-draw="hist" data-source="events"></div>
+      <div class="legend">
+        <span><i class="sw" data-swatch="0"></i>Combinada</span>
+        <span><i class="sw" data-swatch="1"></i>Pulso del Pantanal</span>
+        <span><i class="sw" data-swatch="2"></i>Por lluvias</span>
+        <span><i class="sw" data-swatch="3"></i>Sin datos de causas</span>
+        <span>* 2026 sigue subiendo</span>
+      </div>
+    </div>
+    <div class="card" id="watch-card">
+      <h3>Qué mirar en los próximos días</h3>
+      <ul>
+        <li><b>Cuándo deja de subir Concepción.</b> El pico en Asunción llega más o menos una semana después de que Concepción y Vallemí dejan de subir.</li>
+        <li><b>Otra lluvia fuerte en todo el norte.</b> Cada lluvia de más de 200 mm sobre la cuenca puede sumar casi un metro en Asunción.</li>
+        <li><b>El Paraná en Corrientes.</b> El INA espera más de 8 m para fines de diciembre, lo más alto en unos 40 años. Mientras esté alto, el río Paraguay baja más despacio.</li>
+        <li><b>El Pantanal (Ladário).</b> Si se llena con lluvias de enero a marzo, aumenta mucho el riesgo de una segunda crecida en mayo o junio.</li>
+        <li><b>Las lluvias de abril a junio.</b> Después de un El Niño fuerte suele volver a llover mucho en otoño: en 1983 y 1992 el pico fue a fines de mayo.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="card" id="track-card">
+  <h2>Qué tan acertados fueron los pronósticos oficiales</h2>
+  <p class="muted">Con pocos días de anticipación aciertan bastante. Con semanas o meses, se equivocaron por 1 a 3 m hacia arriba o hacia abajo. Por eso conviene mirar rangos y no una sola cifra.</p>
+  <div class="tablewrap">
+    <table data-source="track" data-row-key="id">
+      <thead><tr><th data-field="issued">Emitido</th><th data-field="issuer">Por</th><th data-field="target">Para</th><th class="r" data-field="forecast_m">Pronóstico</th><th class="r" data-field="actual_m">Real</th><th class="r" data-field="error_m">Error</th><th data-field="verdict">Resultado</th><th data-field="note">Nota</th></tr></thead>
+      <tbody data-draw="track-body"></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card" id="events-card">
+  <h2>Historial de grandes crecidas</h2>
+  <div class="tablewrap">
+    <table data-source="events" data-row-key="year">
+      <thead><tr><th data-field="year">Año</th><th class="r" data-field="peak_m">Pico (m)</th><th data-field="peak_when">Cuándo</th><th data-field="enso">El Niño</th><th class="r" data-field="ladario_max_m">Pantanal en Ladário (m)</th><th data-field="flood_type">Tipo</th><th data-field="note">Notas</th></tr></thead>
+      <tbody data-draw="events-body"></tbody>
+    </table>
+  </div>
+  <p class="muted">Ladário (Brasil) mide qué tan lleno está el Pantanal; por encima de unos 4 m el Pantanal se inunda. Para 2026 es su máximo de abril; en noviembre estaba por debajo de 1 m.</p>
+</section>
+
+<details class="card" id="method">
+  <summary>Cómo funciona el cálculo</summary>
+  <ul>
+    <li><b>Balance diario.</b> Cada día el nivel sube por el agua que llega y baja por lo que drena. El ritmo de bajada se midió en las bajantes de 2014 y 2019 y se comprobó con la de 2016.</li>
+    <li><b>Agua que ya viene.</b> Se calcula con las lecturas diarias de la DMH. Mientras Vallemí, Concepción y Rosario sigan subiendo, se supone que el agua sigue llegando a Asunción durante 5 a 11 días más.</li>
+    <li><b>El Paraná alto.</b> Mientras el Paraná esté alto en la desembocadura (pronóstico del INA), el río Paraguay drena entre 10 % y 40 % más lento.</li>
+    <li><b>Lluvia.</b> Las primeras dos semanas siguen los pronósticos de la DMH y el INA. Después, las lluvias se sortean según el tipo de verano y otoño.</li>
+    <li><b>Encima de 6,5 m</b> el agua se desparrama sobre el Chaco y los bañados, así que la misma cantidad de agua sube menos el nivel. Esto se calibró para que una repetición de 1982-83 llegue cerca de los 9,01 m reales.</li>
+    <li><b>Límites.</b> No usa lluvia medida en milímetros sino pronósticos, y varias partes son estimaciones razonadas. Tomalo como un rango probable, no como un pronóstico al centímetro.</li>
+  </ul>
+</details>
+
+</div>
+
+<footer>Fuentes: Dirección de Meteorología e Hidrología (DMH), Instituto Nacional del Agua (INA, Argentina), ANNP, MADES/BASE-IS, BID, IMASUL, NOAA y prensa paraguaya. No es un pronóstico oficial.</footer>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script>
+window.dash = (function(){
+  let D = {}; const calcs = {}, draws = {};
+  function run(name){ const fn = draws[name]; if(!fn) return; document.querySelectorAll('[data-draw="'+name+'"]').forEach(el => { try { fn(el); } catch(e){ console.error(name, e); } }); }
+  return {
+    colors: ['#0b5d63','#c2410c','#2f6db5','#b08900','#7a4fa3','#5b6b7a','#9a3b5b'],
+    _set(d){ D = d; }, _runAll(){ Object.keys(draws).forEach(run); },
+    data(id){ if(calcs[id]){ const c = calcs[id]; return {status:'ok', data: c.fn(...c.inputs.map(i => D[i] || []))}; } return D[id] ? {status:'ok', data:D[id]} : {status:'loading', data:[]}; },
+    calc(id, o){ calcs[id] = o; }, draw(name, fn){ if(fn) draws[name] = fn; else run(name); },
+    onData(){}, params(){ return {}; }, setParams(){}, setLink(){}
+  };
+})();
+</script>
+<script>
+(function(){
+  const ES = d3.timeFormatLocale({dateTime:'%x %X',date:'%d/%m/%Y',time:'%H:%M',periods:['AM','PM'],days:['domingo','lunes','martes','miércoles','jueves','viernes','sábado'],shortDays:['dom','lun','mar','mié','jue','vie','sáb'],months:['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'],shortMonths:['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic']});
+  const fmtDate = ES.utcFormat('%-d de %B de %Y');
+  const fmtShort = ES.utcFormat('%-d %b');
+  const parse = d3.utcParse('%Y-%m-%d');
+  window.pfScen = 'ALL';
+
+  function decodeWhere(w){
+    if(!w) return null;
+    return w.split('&').map(p => { const i = p.indexOf('='); return [decodeURIComponent(p.slice(0,i)), decodeURIComponent(p.slice(i+1))]; });
+  }
+  function fmtVal(v, f){
+    if(v === null || v === undefined || v === '') return '—';
+    if(f === 'm') return (+v).toFixed(2).replace('.', ',');
+    if(f === 'pct') return Math.round(+v) + '%';
+    if(f === 'int') return String(Math.round(+v));
+    if(f === 'signed') return (+v > 0 ? '+' : '') + (+v).toFixed(2).replace('.', ',');
+    if(f === 'date'){ const d = parse(String(v)); return d ? fmtDate(d) : String(v); }
+    if(f === 'dshort'){ const d = parse(String(v)); return d ? ES.utcFormat('%-d %b')(d) : String(v); }
+    return String(v);
+  }
+  window.pfFmt = fmtVal;
+
+  dash.calc('scenario_pct', {
+    inputs: ['scenarios'],
+    title: 'Probabilidades por escenario en %',
+    description: 'Pesos y probabilidades del modelo, multiplicados por 100 y redondeados.',
+    fn: (scenarios) => scenarios.map(s => ({
+      id: s.id,
+      weight_pct: Math.round(+s.weight * 100),
+      p_8_5_pct: Math.round(+s.p_8_5 * 100),
+      p_9_01_pct: Math.round(+s.p_9_01 * 100),
+      p_second_crest_7_pct: Math.round(+s.p_second_crest_7 * 100),
+      p_back_above75_pct: Math.round(+s.p_back_above75 * 100)
+    }))
+  });
+  dash.calc('rise30', {
+    inputs: ['daily2026'],
+    title: 'Subida en Asunción en los últimos 30 días',
+    description: 'Último nivel diario menos el de 30 días antes, en metros.',
+    fn: (daily2026) => {
+      const rows = daily2026.slice().sort((a,b) => a.date < b.date ? -1 : 1);
+      if(rows.length < 31) return null;
+      return Math.round((+rows[rows.length-1].level_m - +rows[rows.length-31].level_m) * 100) / 100;
+    }
+  });
+
+  // generic value drawing
+  dash.draw('val', (el) => {
+    const src = el.getAttribute('data-source');
+    const g = dash.data(src);
+    if(g.status !== 'ok' || g.data === null || g.data === undefined){ el.textContent = '—'; return; }
+    const field = el.getAttribute('data-field');
+    const where = decodeWhere(el.getAttribute('data-where'));
+    let v;
+    if(!field){ v = g.data; }
+    else {
+      const rows = Array.isArray(g.data) ? g.data : [];
+      const row = where ? rows.find(r => where.every(([k,val]) => String(r[k]) === val)) : rows[0];
+      v = row ? row[field] : null;
+    }
+    el.textContent = fmtVal(v, el.getAttribute('data-fmt'));
+  });
+
+  // swatch colours (style only)
+  document.querySelectorAll('.pf [data-swatch]').forEach(s => {
+    const c = dash.colors[+s.getAttribute('data-swatch')];
+    s.style.background = c;
+    if(s.getAttribute('data-op')) s.style.opacity = s.getAttribute('data-op');
+  });
+
+  document.querySelectorAll('#scen-select').forEach(sel => {
+    sel.addEventListener('change', () => { window.pfScen = sel.value; dash.draw('fan'); });
+  });
+
+  function tip(el){
+    const t = document.createElement('div'); t.className = 'tip'; t.hidden = true; el.appendChild(t); return t;
+  }
+  // rows: [title] then [label, value] pairs, or ['note', text]
+  function setTip(t, title, rows){
+    const kids = [];
+    const h = document.createElement('div'); h.className = 'tt'; h.textContent = title; kids.push(h);
+    rows.forEach(r => {
+      if(r[0] === 'note'){ const n = document.createElement('div'); n.className = 'nt'; n.textContent = r[1]; kids.push(n); return; }
+      const d = document.createElement('div'); d.className = 'kvr';
+      const a = document.createElement('span'); a.textContent = r[0];
+      const b = document.createElement('span'); b.textContent = r[1];
+      if(r[2]){ b.style.color = r[2]; }
+      d.append(a, b); kids.push(d);
+    });
+    t.replaceChildren(...kids);
+  }
+  // put the tip beside x, above y (so a finger doesn't cover it), inside the chart
+  function placeTip(t, el, x, y){
+    t.hidden = false;
+    const w = t.offsetWidth, h = t.offsetHeight, W = el.clientWidth;
+    let left = x - w / 2; left = Math.max(0, Math.min(W - w, left));
+    let top = y - h - 18; if(top < 0) top = Math.min(y + 24, Math.max(0, el.clientHeight - h));
+    t.style.left = left + 'px'; t.style.top = top + 'px';
+  }
+  // mouse: hover. touch: hold ~0.2 s then slide; a tap also shows the nearest point.
+  function scrub(el, svgSel, move, end){
+    const node = svgSel.node();
+    let active = false, moved = false, timer = null, hideT = null, sx = 0, sy = 0;
+    const at = (cx, cy) => { const r = node.getBoundingClientRect(); clearTimeout(hideT); move(cx - r.left, cy - r.top); };
+    const release = () => { active = false; clearTimeout(timer); timer = null; clearTimeout(hideT); hideT = setTimeout(end, 3000); };
+    node.addEventListener('pointermove', (e) => { if(e.pointerType === 'mouse') at(e.clientX, e.clientY); });
+    node.addEventListener('pointerleave', (e) => { if(e.pointerType === 'mouse') end(); });
+    node.addEventListener('touchstart', (e) => {
+      const p = e.touches[0]; sx = p.clientX; sy = p.clientY; moved = false; clearTimeout(timer);
+      timer = setTimeout(() => { active = true; try{ if(navigator.vibrate) navigator.vibrate(8); }catch(_){} at(sx, sy); }, 180);
+    }, {passive: true});
+    node.addEventListener('touchmove', (e) => {
+      const p = e.touches[0];
+      if(active){ if(e.cancelable) e.preventDefault(); at(p.clientX, p.clientY); return; }
+      if(Math.hypot(p.clientX - sx, p.clientY - sy) > 8){ moved = true; clearTimeout(timer); timer = null; }
+    }, {passive: false});
+    node.addEventListener('touchend', () => { if(!active && !moved) at(sx, sy); release(); });
+    node.addEventListener('touchcancel', () => { active = false; clearTimeout(timer); timer = null; });
+    node.addEventListener('contextmenu', (e) => e.preventDefault());
+  }
+  function dashEl(el){ el.replaceChildren(); el.textContent = '—'; }
+  const sign = (v) => (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(v).toFixed(2).replace('.', ',');
+  const dayFmt = ES.utcFormat('%a %-d %b %Y');
+  const T0 = parse('2026-12-17');
+  const SCEN_NAMES = {ALL: 'Todas', A: 'A · Pico rápido', B: 'B · Verano lluvioso', C: 'C · Extremo', D: 'D · Doble pico'};
+
+  // ---------- fan chart ----------
+  dash.draw('fan', (el) => {
+    const o = dash.data('daily2026'), b = dash.data('bands'), ev = dash.data('events');
+    if(o.status !== 'ok' || b.status !== 'ok'){ dashEl(el); return; }
+    el.replaceChildren();
+    const W = el.clientWidth, H = 320, m = {t:12, r:12, b:28, l:36};
+    const obs = o.data.map(r => ({d: parse(r.date), v: +r.level_m, ch: r.daily_change_m, inf: r.inferred_inflow})).filter(r => r.d);
+    const scen = window.pfScen || 'ALL';
+    const byScen = {};
+    ['ALL','A','B','C','D'].forEach(k => { byScen[k] = b.data.filter(r => r.scenario === k).map(r => ({d: parse(r.date), lo: +r.p10, md: +r.p50, hi: +r.p90})); });
+    const band = byScen[scen];
+    const others = ['A','B','C','D'].filter(k => k !== scen).map(k => byScen[k]);
+    const x = d3.scaleUtc().domain([parse('2026-09-01'), parse('2027-08-31')]).range([m.l, W - m.r]);
+    const ymax = Math.max(10.5, d3.max(band, r => r.hi) + 0.3);
+    const y = d3.scaleLinear().domain([0, ymax]).range([H - m.b, m.t]);
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role','img')
+      .attr('aria-label', 'Paraguay River level at Asunción: observed since September 2026 and model scenario band to August 2027');
+    svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).style('fill','transparent');
+    svg.append('g').attr('class','grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(6).tickSize(-(W-m.l-m.r)).tickFormat(''));
+    svg.append('g').attr('class','axis').attr('transform', `translate(0,${H-m.b})`).call(d3.axisBottom(x).ticks(W < 500 ? 4 : 8).tickFormat(ES.utcFormat('%b %y')));
+    svg.append('g').attr('class','axis').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(6));
+    let rec = null; const refs = [];
+    if(ev.status === 'ok'){
+      const r83 = ev.data.find(r => String(r.year) === '1983'), r15 = ev.data.find(r => String(r.year) === '2015');
+      if(r83){ rec = +r83.peak_m; refs.push({v: rec, lab: 'récord 1983: ' + rec.toFixed(2).replace('.', ',')}); }
+      if(r15) refs.push({v: +r15.peak_m, lab: 'pico 2015: ' + (+r15.peak_m).toFixed(2).replace('.', ',')});
+      refs.push({v: 7.5, lab: '7,5 m'});
+    }
+    refs.forEach(r => {
+      svg.append('line').attr('class','ref').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(r.v)).attr('y2', y(r.v));
+      svg.append('text').attr('class','reflab').attr('x', m.l + 4).attr('y', y(r.v) - 4).text(r.lab);
+    });
+    svg.append('line').attr('class','ref').attr('x1', x(T0)).attr('x2', x(T0)).attr('y1', m.t).attr('y2', H - m.b);
+    others.forEach(sr => svg.append('path').datum(sr).attr('fill','none').style('stroke','var(--cds-chart-muted)').attr('stroke-width',1)
+      .attr('d', d3.line().x(r => x(r.d)).y(r => y(r.md))));
+    svg.append('path').datum(band).style('fill', dash.colors[0]).style('opacity', 0.22)
+      .attr('d', d3.area().x(r => x(r.d)).y0(r => y(r.lo)).y1(r => y(r.hi)));
+    svg.append('path').datum(band).attr('fill','none').style('stroke', dash.colors[0]).attr('stroke-width', 2)
+      .attr('d', d3.line().x(r => x(r.d)).y(r => y(r.md)));
+    const rt = dash.data('routing');
+    const rout = rt.status === 'ok' ? rt.data.map(r => ({d: parse(r.date), md: +r.level_m, lo: r.low_m === null ? null : +r.low_m, hi: r.high_m === null ? null : +r.high_m})).filter(r => r.d) : [];
+    if(rout.length){
+      const lastO = obs[obs.length - 1]; const rl = [{d: lastO.d, md: lastO.v, lo: lastO.v, hi: lastO.v}].concat(rout);
+      svg.append('path').datum(rl.filter(r => r.lo !== null)).style('fill', dash.colors[2]).style('opacity', 0.15)
+        .attr('d', d3.area().x(r => x(r.d)).y0(r => y(r.lo)).y1(r => y(r.hi)));
+      svg.append('path').datum(rl).attr('fill','none').style('stroke', dash.colors[2]).attr('stroke-width', 2).attr('stroke-dasharray','5 3')
+        .attr('d', d3.line().x(r => x(r.d)).y(r => y(r.md)));
+    }
+    const obsF = obs.filter(r => r.d >= x.domain()[0]);
+    svg.append('path').datum(obsF).attr('fill','none').style('stroke', dash.colors[1]).attr('stroke-width', 2.2)
+      .attr('d', d3.line().x(r => x(r.d)).y(r => y(r.v)));
+    const g = svg.append('g').style('pointer-events','none').style('opacity', 0);
+    const cross = g.append('line').attr('y1', m.t).attr('y2', H - m.b).style('stroke','var(--color-fg-muted)').attr('stroke-dasharray','2 2');
+    const dHi = g.append('circle').attr('r', 3).style('fill', dash.colors[0]);
+    const dLo = g.append('circle').attr('r', 3).style('fill', dash.colors[0]);
+    const dMd = g.append('circle').attr('r', 5).style('fill', dash.colors[0]).style('stroke','var(--color-bg)').attr('stroke-width', 2);
+    const t = tip(el);
+    const bis = d3.bisector(r => r.d).center;
+    const lastObs = obsF[obsF.length - 1].d;
+    scrub(el, svg, (px, py) => {
+      let d = x.invert(Math.max(m.l, Math.min(W - m.r, px)));
+      g.style('opacity', 1); dHi.style('opacity', 1); dLo.style('opacity', 1);
+      if(d <= lastObs){
+        const r = obsF[bis(obsF, d)]; if(!r) return;
+        const cx = x(r.d);
+        cross.attr('x1', cx).attr('x2', cx);
+        dMd.attr('cx', cx).attr('cy', y(r.v)).style('fill', dash.colors[1]); dHi.style('opacity', 0); dLo.style('opacity', 0);
+        const rows = [['Nivel (DMH)', r.v.toFixed(2).replace('.', ',') + ' m']];
+        if(r.ch !== null && r.ch !== undefined) rows.push(['Cambio vs. día anterior', sign(+r.ch) + ' m', +r.ch > 0 ? 'var(--color-warn)' : null]);
+        if(r.inf !== null && r.inf !== undefined) rows.push(['Empuje del agua', (+r.inf).toFixed(3).replace('.', ',') + ' m/día']);
+        if(rec !== null) rows.push(['Debajo del récord 1983', (rec - r.v).toFixed(2).replace('.', ',') + ' m']);
+        rows.push(['Cota del agua', (54.04 + r.v).toFixed(2).replace('.', ',') + ' m s. n. m.']);
+        setTip(t, dayFmt(r.d) + ' · observado', rows);
+        placeTip(t, el, cx, y(r.v));
+      } else {
+        const r = band[bis(band, d)]; if(!r) return;
+        const cx = x(r.d);
+        cross.attr('x1', cx).attr('x2', cx);
+        dMd.attr('cx', cx).attr('cy', y(r.md)).style('fill', dash.colors[0]);
+        dHi.attr('cx', cx).attr('cy', y(r.hi)); dLo.attr('cx', cx).attr('cy', y(r.lo));
+        const days = Math.round((r.d - T0) / 864e5);
+        const rows = [['Más probable', r.md.toFixed(2).replace('.', ',') + ' m'], ['Rango 10–90 %', r.lo.toFixed(2).replace('.', ',') + '–' + r.hi.toFixed(2).replace('.', ',') + ' m']];
+        if(rec !== null) rows.push(['Más probable vs. 1983', sign(r.md - rec) + ' m', r.md > rec ? 'var(--color-bad)' : null]);
+        const rr = rout.find(q => +q.d === +r.d);
+        if(rr) rows.push(['Control por hidrómetros', rr.md.toFixed(2).replace('.', ',') + ' m' + (rr.lo !== null ? ' (' + rr.lo.toFixed(2).replace('.', ',') + '–' + rr.hi.toFixed(2).replace('.', ',') + ')' : '')]);
+        ['A','B','C','D'].filter(k => k !== scen).forEach(k => {
+          const s2 = byScen[k][bis(byScen[k], r.d)]; if(s2) rows.push([SCEN_NAMES[k], s2.md.toFixed(2).replace('.', ',') + ' m']);
+        });
+        setTip(t, dayFmt(r.d) + ' · día +' + days + ' · ' + SCEN_NAMES[scen], rows);
+        placeTip(t, el, cx, y(r.hi));
+      }
+    }, () => { t.hidden = true; g.style('opacity', 0); });
+  });
+
+  // ---------- exceedance ----------
+  dash.draw('exceed', (el) => {
+    const gd = dash.data('exceedance');
+    if(gd.status !== 'ok'){ dashEl(el); return; }
+    el.replaceChildren();
+    const rows = gd.data.map(r => ({L: +r.level, p: +r.p_exceed}));
+    const W = el.clientWidth, H = 260, m = {t:12, r:14, b:32, l:40};
+    const x = d3.scaleLinear().domain(d3.extent(rows, r => r.L)).range([m.l, W - m.r]);
+    const y = d3.scaleLinear().domain([0,1]).range([H - m.b, m.t]);
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role','img').attr('aria-label','Chance that the season crest at Asunción reaches each level');
+    svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).style('fill','transparent');
+    svg.append('g').attr('class','grid').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W-m.l-m.r)).tickFormat(''));
+    svg.append('g').attr('class','axis').attr('transform',`translate(0,${H-m.b})`).call(d3.axisBottom(x).ticks(W < 400 ? 4 : 7).tickFormat(d => d.toFixed(1).replace('.', ',') + ' m'));
+    svg.append('g').attr('class','axis').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(d3.format('.0%')));
+    const ev = dash.data('events'); const refYears = {};
+    if(ev.status === 'ok'){
+      ev.data.forEach(r => { refYears[String(r.year)] = +r.peak_m; });
+      if(refYears['1983'] !== undefined){ const v = refYears['1983']; svg.append('line').attr('class','ref').attr('x1', x(v)).attr('x2', x(v)).attr('y1', m.t).attr('y2', H-m.b);
+        svg.append('text').attr('class','reflab').attr('x', x(v) + 4).attr('y', m.t + 10).text('1983'); }
+    }
+    svg.append('path').datum(rows).attr('fill','none').style('stroke', dash.colors[0]).attr('stroke-width', 2).attr('d', d3.line().x(r => x(r.L)).y(r => y(r.p)));
+    const g = svg.append('g').style('pointer-events','none').style('opacity', 0);
+    const cross = g.append('line').attr('y1', m.t).attr('y2', H - m.b).style('stroke','var(--color-fg-muted)').attr('stroke-dasharray','2 2');
+    const dot = g.append('circle').attr('r', 5).style('fill', dash.colors[0]).style('stroke','var(--color-bg)').attr('stroke-width', 2);
+    const t = tip(el);
+    scrub(el, svg, (px) => {
+      const r = rows[d3.bisector(r => r.L).center(rows, x.invert(px))]; if(!r) return;
+      g.style('opacity', 1); cross.attr('x1', x(r.L)).attr('x2', x(r.L)); dot.attr('cx', x(r.L)).attr('cy', y(r.p));
+      const out = [['Probabilidad', Math.round(r.p * 100) + '%'], ['En palabras', r.p >= 0.995 ? 'casi seguro' : r.p >= 0.9 ? Math.round(r.p * 20) + ' de 20' : r.p >= 0.5 ? Math.round(r.p * 10) + ' de 10' : r.p > 0 ? '1 de ' + Math.max(1, Math.round(1 / r.p)) : 'ninguna simulación']];
+      const past = Object.entries(refYears).filter(([yr, v]) => v >= r.L).map(([yr]) => yr);
+      out.push(['Crecidas pasadas así de altas', past.length ? past.join(', ') : 'ninguna']);
+      setTip(t, 'Pico de la temporada ≥ ' + r.L.toFixed(1).replace('.', ',') + ' m', out);
+      placeTip(t, el, x(r.L), y(r.p));
+    }, () => { t.hidden = true; g.style('opacity', 0); });
+  });
+
+  // generic horizontal-bar scrub: pick the row under the finger by y
+  function rowScrub(el, svg, rowsY, bh, show, end){
+    scrub(el, svg, (px, py) => {
+      let i = rowsY.findIndex(yy => py >= yy - 3 && py <= yy + bh + 3);
+      if(i < 0) i = d3.minIndex(rowsY, yy => Math.abs(yy + bh / 2 - py));
+      show(i);
+    }, end);
+  }
+
+  // ---------- stations ----------
+  dash.draw('stations', (el) => {
+    const gd = dash.data('stations');
+    if(gd.status !== 'ok'){ dashEl(el); return; }
+    el.replaceChildren();
+    const rows = gd.data.slice().sort((a,b) => +a.order - +b.order);
+    const W = el.clientWidth, bh = 20, m = {t:4, r:96, b:24, l:0};
+    const svg = d3.select(el).append('svg').attr('width', W).attr('role','img').attr('aria-label','Latest river level at each gauge from the Pantanal down to the Paraná confluence');
+    const labels = svg.append('g');
+    const short = (n) => n.replace(' (Brasil, Pantanal)', '').replace(' (Brasil)', '').replace(' (río Paraná)', ' (Paraná)');
+    rows.forEach((r,i) => labels.append('text').attr('x',0).attr('y', m.t + i*(bh+6) + bh*0.72).text(short(r.station)));
+    let lw = 0; labels.selectAll('text').each(function(){ lw = Math.max(lw, this.getComputedTextLength()); });
+    m.l = lw + 10;
+    const H = m.t + rows.length*(bh+6) + m.b; svg.attr('height', H);
+    svg.insert('rect', ':first-child').attr('width', W).attr('height', H).style('fill','transparent');
+    const x = d3.scaleLinear().domain([0, Math.max(9, d3.max(rows, r => +r.today_m))]).range([m.l, W - m.r]);
+    svg.append('g').attr('class','axis').attr('transform',`translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(W < 450 ? 4 : 8).tickFormat(d => String(d).replace('.', ',') + ' m'));
+    const ys = [], bars = [];
+    rows.forEach((r,i) => {
+      const yy = m.t + i*(bh+6); ys.push(yy);
+      const hot = r.change_m !== null && +r.change_m >= 0.15;
+      bars.push(svg.append('rect').attr('x', m.l).attr('y', yy).attr('height', bh).attr('width', Math.max(0, x(+r.today_m) - m.l))
+        .style('fill', hot ? 'var(--cds-chart-status-critical)' : dash.colors[0]).attr('rx', 2));
+      svg.append('text').attr('x', x(+r.today_m) + 6).attr('y', yy + bh*0.72)
+        .text((+r.today_m).toFixed(2).replace('.', ',') + (r.change_m !== null ? '  (' + sign(+r.change_m) + ')' : ''));
+    });
+    const t = tip(el);
+    rowScrub(el, svg, ys, bh, (i) => {
+      const r = rows[i]; bars.forEach((b, j) => b.style('opacity', j === i ? 1 : 0.45));
+      const out = [['Nivel', (+r.today_m).toFixed(2).replace('.', ',') + ' m']];
+      if(r.change_m !== null) out.push(['Cambio en 24 h', sign(+r.change_m) + ' m', +r.change_m > 0 ? 'var(--color-warn)' : null]);
+      if(r.rise_3d_m !== null) out.push(['Cambio en 3 días', sign(+r.rise_3d_m) + ' m']);
+      setTip(t, r.station + ' · ' + fmtVal(r.date, 'date'), out);
+      placeTip(t, el, x(+r.today_m), ys[i]);
+    }, () => { t.hidden = true; bars.forEach(b => b.style('opacity', 1)); });
+  });
+
+  // ---------- upstream multi-line ----------
+  const UP = ['Fuerte Olimpo','Vallemí','Concepción','Asunción','Pilar','Paso de Patria (río Paraná)','Ladário (Brasil, Pantanal)'];
+  dash.draw('upstream', (el) => {
+    const gd = dash.data('upstream');
+    if(gd.status !== 'ok'){ dashEl(el); return; }
+    el.replaceChildren();
+    const series = UP.map((n, i) => ({n, i, v: gd.data.filter(r => r.station === n).map(r => ({d: parse(r.date), v: +r.level_m})).filter(r => r.d).sort((a,b) => a.d - b.d)})).filter(s => s.v.length);
+    const all = series.flatMap(s => s.v);
+    const W = el.clientWidth, H = 320, m = {t:12, r:12, b:28, l:36};
+    const x = d3.scaleUtc().domain(d3.extent(all, r => r.d)).range([m.l, W - m.r]);
+    const y = d3.scaleLinear().domain([0, Math.max(9, d3.max(all, r => r.v) + 0.3)]).range([H - m.b, m.t]);
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role','img').attr('aria-label','Daily level at seven Paraguay and Paraná river gauges since 1 November 2026');
+    svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).style('fill','transparent');
+    svg.append('g').attr('class','grid').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(6).tickSize(-(W-m.l-m.r)).tickFormat(''));
+    svg.append('g').attr('class','axis').attr('transform',`translate(0,${H-m.b})`).call(d3.axisBottom(x).ticks(W < 500 ? 4 : 7).tickFormat(ES.utcFormat('%-d %b')));
+    svg.append('g').attr('class','axis').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(6));
+    series.forEach(s => svg.append('path').datum(s.v).attr('fill','none').style('stroke', dash.colors[s.i % dash.colors.length])
+      .attr('stroke-width', s.n === 'Asunción' ? 2.6 : 1.6).attr('d', d3.line().x(r => x(r.d)).y(r => y(r.v))));
+    const g = svg.append('g').style('pointer-events','none').style('opacity', 0);
+    const cross = g.append('line').attr('y1', m.t).attr('y2', H - m.b).style('stroke','var(--color-fg-muted)').attr('stroke-dasharray','2 2');
+    const dots = series.map(s => g.append('circle').attr('r', 3.5).style('fill', dash.colors[s.i % dash.colors.length]));
+    const t = tip(el);
+    const dates = Array.from(new Set(all.map(r => +r.d))).sort((a,b) => a - b);
+    scrub(el, svg, (px) => {
+      const target = +x.invert(px); let dd = dates[d3.bisector(v => v).center(dates, target)]; if(dd === undefined) return;
+      g.style('opacity', 1); cross.attr('x1', x(new Date(dd))).attr('x2', x(new Date(dd)));
+      const out = []; let topY = H;
+      series.forEach((s, j) => {
+        const k = s.v.findIndex(r => +r.d === dd); const r = k >= 0 ? s.v[k] : null;
+        if(!r){ dots[j].style('opacity', 0); return; }
+        dots[j].style('opacity', 1).attr('cx', x(r.d)).attr('cy', y(r.v)); topY = Math.min(topY, y(r.v));
+        const prev = k > 0 ? s.v[k-1] : null;
+        out.push([s.n.replace(' (Brasil, Pantanal)', '').replace(' (río Paraná)', ' (Paraná)'), r.v.toFixed(2).replace('.', ',') + ' m' + (prev ? '  ' + sign(r.v - prev.v) : ''), dash.colors[s.i % dash.colors.length]]);
+      });
+      setTip(t, dayFmt(new Date(dd)), out); placeTip(t, el, x(new Date(dd)), topY);
+    }, () => { t.hidden = true; g.style('opacity', 0); });
+  });
+
+  // ---------- historical bars ----------
+  const typeIdx = (t) => t === 'Combinada' ? 0 : t === 'Pulso del Pantanal' ? 1 : t === 'Por lluvias' ? 2 : 3;
+  dash.draw('hist', (el) => {
+    const gd = dash.data('events');
+    if(gd.status !== 'ok'){ dashEl(el); return; }
+    el.replaceChildren();
+    const rows = gd.data.slice().sort((a,b) => +b.peak_m - +a.peak_m);
+    const W = el.clientWidth, bh = 20, m = {t:4, r:44, b:24, l:44};
+    const H = m.t + rows.length*(bh+5) + m.b;
+    const x = d3.scaleLinear().domain([6, 9.5]).range([m.l, W - m.r]);
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role','img').attr('aria-label','Largest Paraguay River crests at Asunción by year, coloured by flood type');
+    svg.append('rect').attr('width', W).attr('height', H).style('fill','transparent');
+    svg.append('g').attr('class','axis').attr('transform',`translate(0,${H-m.b})`).call(d3.axisBottom(x).ticks(W < 450 ? 4 : 7).tickFormat(d => String(d).replace('.', ',') + ' m'));
+    const ys = [], bars = [];
+    rows.forEach((r,i) => {
+      const yy = m.t + i*(bh+5); ys.push(yy);
+      const yr = String(r.year);
+      svg.append('text').attr('x', 0).attr('y', yy + bh*0.72).text(yr === '2026' ? '2026*' : yr);
+      bars.push(svg.append('rect').attr('x', m.l).attr('y', yy).attr('height', bh).attr('width', Math.max(0, x(+r.peak_m) - m.l)).attr('rx', 2)
+        .style('fill', dash.colors[typeIdx(r.flood_type)]).style('opacity', yr === '2026' ? 0.55 : 1));
+      svg.append('text').attr('x', x(+r.peak_m) + 4).attr('y', yy + bh*0.72).text((+r.peak_m).toFixed(2).replace('.', ','));
+    });
+    const t = tip(el);
+    rowScrub(el, svg, ys, bh, (i) => {
+      const r = rows[i]; bars.forEach((b, j) => b.style('opacity', j === i ? 1 : 0.35));
+      const out = [['Pico', (+r.peak_m).toFixed(2).replace('.', ',') + ' m'], ['Cuándo', r.peak_when], ['El Niño', r.enso]];
+      if(r.oni_peak !== null && r.oni_peak !== undefined) out.push(['Índice ONI', String(r.oni_peak)]);
+      if(r.ladario_max_m !== null && r.ladario_max_m !== undefined) out.push(['Pantanal (Ladário)', (+r.ladario_max_m).toFixed(2).replace('.', ',') + ' m']);
+      if(r.parana && r.parana !== 'n/a') out.push(['Paraná', r.parana]);
+      out.push(['Tipo', r.flood_type]);
+      if(r.note) out.push(['note', r.note]);
+      setTip(t, String(r.year), out);
+      placeTip(t, el, Math.min(x(+r.peak_m), W * 0.6), ys[i]);
+    }, () => { t.hidden = true; rows.forEach((r, j) => bars[j].style('opacity', String(r.year) === '2026' ? 0.55 : 1)); });
+  });
+
+  // ---------- inflow ----------
+  dash.draw('inflow', (el) => {
+    const gd = dash.data('daily2026');
+    if(gd.status !== 'ok'){ dashEl(el); return; }
+    el.replaceChildren();
+    const rows = gd.data.filter(r => r.inferred_inflow !== null && r.date >= '2026-10-15').map(r => ({d: parse(r.date), v: +r.inferred_inflow, h: +r.level_m, ch: r.daily_change_m}));
+    const W = el.clientWidth, H = 260, m = {t:12, r:12, b:28, l:40};
+    const x = d3.scaleBand().domain(rows.map(r => +r.d)).range([m.l, W - m.r]).padding(0.15);
+    const y = d3.scaleLinear().domain([Math.min(-0.1, d3.min(rows, r => r.v)), Math.max(0.4, d3.max(rows, r => r.v))]).nice().range([H - m.b, m.t]);
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role','img').attr('aria-label','Inferred daily inflow forcing at Asunción since mid-October 2026');
+    svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).style('fill','transparent');
+    svg.append('g').attr('class','grid').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W-m.l-m.r)).tickFormat(''));
+    const tickVals = rows.filter(r => r.d.getUTCDate() === 1 || r.d.getUTCDate() === 15).map(r => +r.d);
+    svg.append('g').attr('class','axis').attr('transform',`translate(0,${H-m.b})`).call(d3.axisBottom(x).tickValues(tickVals).tickFormat(v => fmtShort(new Date(v))));
+    svg.append('g').attr('class','axis').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5));
+    const bars = svg.selectAll('rect.b').data(rows).join('rect').attr('class','b').attr('x', r => x(+r.d)).attr('width', x.bandwidth())
+      .attr('y', r => y(Math.max(0, r.v))).attr('height', r => Math.abs(y(r.v) - y(0)))
+      .style('fill', r => r.v >= 0 ? dash.colors[0] : 'var(--cds-chart-muted)');
+    const t = tip(el);
+    scrub(el, svg, (px) => {
+      const i = Math.max(0, Math.min(rows.length - 1, Math.floor((px - m.l) / x.step())));
+      const r = rows[i]; bars.style('opacity', (d, j) => j === i ? 1 : 0.4);
+      const out = [['Empuje del agua', r.v.toFixed(3).replace('.', ',') + ' m/día'], ['Nivel ese día', r.h.toFixed(2).replace('.', ',') + ' m']];
+      if(r.ch !== null && r.ch !== undefined) out.push(['Cambio vs. día anterior', sign(+r.ch) + ' m']);
+      setTip(t, dayFmt(r.d), out);
+      placeTip(t, el, x(+r.d) + x.bandwidth() / 2, y(Math.max(0, r.v)));
+    }, () => { t.hidden = true; bars.style('opacity', 1); });
+  });
+
+  // ---------- chance above 7.5 m ----------
+  dash.draw('above', (el) => {
+    const gd = dash.data('above75');
+    if(gd.status !== 'ok'){ dashEl(el); return; }
+    el.replaceChildren();
+    const keys = ['ALL','A','B','C','D'];
+    const ser = keys.map((k, i) => ({k, i, v: gd.data.filter(r => r.scenario === k).map(r => ({d: parse(r.date), p: +r.p_above})).filter(r => r.d)}));
+    const all = ser.flatMap(s => s.v);
+    const W = el.clientWidth, H = 260, m = {t:12, r:12, b:28, l:40};
+    const x = d3.scaleUtc().domain(d3.extent(all, r => r.d)).range([m.l, W - m.r]);
+    const y = d3.scaleLinear().domain([0, 1]).range([H - m.b, m.t]);
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role','img').attr('aria-label','Chance the Paraguay River at Asunción is still at or above 7.5 metres on each date, by scenario');
+    svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).style('fill','transparent');
+    svg.append('g').attr('class','grid').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W-m.l-m.r)).tickFormat(''));
+    svg.append('g').attr('class','axis').attr('transform',`translate(0,${H-m.b})`).call(d3.axisBottom(x).ticks(W < 500 ? 4 : 8).tickFormat(ES.utcFormat('%b %y')));
+    svg.append('g').attr('class','axis').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(d3.format('.0%')));
+    svg.append('line').attr('class','ref').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0.5)).attr('y2', y(0.5));
+    ser.forEach(s => svg.append('path').datum(s.v).attr('fill','none').style('stroke', dash.colors[s.i % dash.colors.length])
+      .attr('stroke-width', s.k === 'ALL' ? 2.8 : 1.4).attr('d', d3.line().x(r => x(r.d)).y(r => y(r.p))));
+    const g = svg.append('g').style('pointer-events','none').style('opacity', 0);
+    const cross = g.append('line').attr('y1', m.t).attr('y2', H - m.b).style('stroke','var(--color-fg-muted)').attr('stroke-dasharray','2 2');
+    const dots = ser.map(s => g.append('circle').attr('r', s.k === 'ALL' ? 5 : 3.5).style('fill', dash.colors[s.i % dash.colors.length]));
+    const t = tip(el); const bis = d3.bisector(r => r.d).center;
+    scrub(el, svg, (px) => {
+      const d = x.invert(px); const base = ser[0].v[bis(ser[0].v, d)]; if(!base) return;
+      g.style('opacity', 1); cross.attr('x1', x(base.d)).attr('x2', x(base.d));
+      const out = []; let topY = H;
+      ser.forEach((s, j) => { const r = s.v[bis(s.v, base.d)]; if(!r) return; dots[j].attr('cx', x(r.d)).attr('cy', y(r.p)); topY = Math.min(topY, y(r.p));
+        out.push([s.k === 'ALL' ? 'Todas' : SCEN_NAMES[s.k], Math.round(r.p * 100) + '%', dash.colors[s.i % dash.colors.length]]); });
+      setTip(t, dayFmt(base.d) + ' · todavía ≥ 7,5 m', out); placeTip(t, el, x(base.d), topY);
+    }, () => { t.hidden = true; g.style('opacity', 0); });
+  });
+
+  // ---------- tables ----------
+  function fillTable(name, src, key, cols){
+    dash.draw(name, (tb) => {
+      const g = dash.data(src);
+      if(g.status !== 'ok'){ tb.replaceChildren(); return; }
+      const rows = typeof cols.sort === 'function' ? cols.sort(g.data.slice()) : g.data;
+      const pct = cols.calc ? dash.data(cols.calc) : null;
+      tb.replaceChildren(...rows.map(r => {
+        const tr = document.createElement('tr');
+        if(cols.dataKey) tr.setAttribute('data-key', String(r[key]));
+        cols.list.forEach(c => {
+          const td = document.createElement('td');
+          if(c.right) td.className = 'r';
+          let v;
+          if(c.calcField){ const pr = pct && pct.status === 'ok' && Array.isArray(pct.data) ? pct.data.find(p => String(p[key]) === String(r[key])) : null; v = pr ? pr[c.calcField] : null; }
+          else v = r[c.f];
+          td.textContent = fmtVal(v, c.fmt);
+          tr.appendChild(td);
+        });
+        return tr;
+      }));
+    });
+  }
+  fillTable('forecasts-body', 'forecasts', 'issuer', {list: [{f:'issuer'},{f:'target'},{f:'low_m',fmt:'m',right:1},{f:'high_m',fmt:'m',right:1},{f:'note'}]});
+  fillTable('events-body', 'events', 'year', {sort: rows => rows.sort((a,b) => +a.year - +b.year), list: [{f:'year'},{f:'peak_m',fmt:'m',right:1},{f:'peak_when'},{f:'enso'},{f:'oni_peak',fmt:'raw',right:1},{f:'ladario_max_m',fmt:'m',right:1},{f:'parana'},{f:'flood_type'},{f:'note'}]});
+  fillTable('scen-body', 'scenarios', 'id', {calc: 'scenario_pct', list: [{f:'id'},{f:'name'},{calcField:'weight_pct',right:1},{f:'peak_p10',fmt:'m',right:1},{f:'peak_p50',fmt:'m',right:1},{f:'peak_p90',fmt:'m',right:1},{f:'crest_date_p50',fmt:'date'},{calcField:'p_8_5_pct',right:1},{calcField:'p_9_01_pct',right:1},{f:'autumn_peak_p50',fmt:'m',right:1},{f:'days_above_8_p50',fmt:'int',right:1},{f:'below75_p50',fmt:'date'},{f:'level_mar1_p50',fmt:'m',right:1},{f:'level_jun1_p50',fmt:'m',right:1}]});
+  fillTable('track-body', 'track', 'id', {dataKey: true, list: [{f:'issued'},{f:'issuer'},{f:'target'},{f:'forecast_m',fmt:'m',right:1},{f:'actual_m',fmt:'m',right:1},{f:'error_m',fmt:'signed',right:1},{f:'verdict'},{f:'note'}]});
+  fillTable('valid-body', 'validation', 'quantity', {list: [{f:'test'},{f:'quantity'},{f:'observed',fmt:'m',right:1},{f:'modelled',fmt:'m',right:1}]});
+  fillTable('sens-body', 'sensitivity', 'parameter', {list: [{f:'parameter'},{f:'low_value',fmt:'raw',right:1},{f:'high_value',fmt:'raw',right:1},{f:'peak_at_low',fmt:'m',right:1},{f:'peak_at_high',fmt:'m',right:1}]});
+})();
+</script>
+<script>
+{
+  dash._runAll();
+  fetch('data.json').then(r => r.json()).then(d => { dash._set(d); dash._runAll(); });
+  let t = null, w = innerWidth;
+  addEventListener('resize', () => { if(Math.abs(innerWidth - w) < 8) return; w = innerWidth; clearTimeout(t); t = setTimeout(() => dash._runAll(), 150); });
+}
+</script>
+</body>
+</html>

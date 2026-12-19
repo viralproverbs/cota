@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Paraguay River flood map</title>
+<meta name="claude:search" content="Interactive flood map of the Paraguay River from Bahía Negra to Humaitá, showing which ground is under water today and how flooding could spread or recede day by day over the coming months. Pick a scenario in the top-right corner, press play or drag the timeline to any date, and tap a river gauge for its forecast. Satellite base map with blue water, orange for newly flooded ground. Also called a flood scenario viewer or inundation forecast map.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--panel:light-dark(rgba(255,255,255,.94),rgba(14,28,30,.94));--ink:light-dark(#0f1d1f,#e8f1f1);--muted:light-dark(#4d5f62,#9fb3b5);--line:light-dark(#d5dfe0,#2b4145);--teal:light-dark(#0b5d63,#5fc4c9);--orange:#ea580c;--blue:#2563eb;--chip:light-dark(#eef4f4,#1b3134)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:#0d1a17;color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;overflow:hidden}
+button,select,input{font:inherit;color:inherit}
+.card{background:var(--panel);border-radius:14px;box-shadow:0 4px 18px rgba(0,0,0,.28);backdrop-filter:blur(8px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#map{position:fixed;inset:0;background:#0d1a17}
+.leaflet-container{font:inherit}
+.leaflet-control-attribution{font-size:10px;max-width:70vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#top{position:fixed;z-index:1000;top:calc(10px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));right:calc(10px + env(safe-area-inset-right));display:flex;gap:8px;align-items:flex-start;pointer-events:none}
+#top>*{pointer-events:auto}
+#title{flex:0 1 460px;padding:9px 11px}
+#ctl{margin-left:auto;flex:none}
+@media(max-width:560px){#title{flex:1 1 auto}}
+#title h1{font-size:16px;line-height:1.15;margin:0;font-weight:700;letter-spacing:-.01em}
+#title p{margin:2px 0 0;font-size:12px;color:var(--muted)}
+#title .row{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+#ctl{width:200px;padding:9px;display:grid;gap:6px}
+#ctl label{font-size:11.5px;color:var(--muted);display:block;margin-bottom:3px}
+select{width:100%;min-height:40px;border:1px solid var(--line);border-radius:9px;background:var(--chip);padding:6px 8px;font-size:15px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.seg button{border:0;background:transparent;padding:8px 2px;font-size:12.5px;cursor:pointer;min-height:36px}
+.seg button[aria-pressed=true]{background:var(--teal);color:#fff;font-weight:600}
+.pill{border:1px solid var(--line);background:var(--chip);border-radius:999px;padding:5px 10px;font-size:12.5px;cursor:pointer;min-height:32px}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+@media(max-width:560px){#ctl{width:150px}#title h1{font-size:14.5px}#title p{font-size:11.5px}select{font-size:14px;min-height:36px}.seg button{font-size:12px;min-height:32px}}
+</style>
+<div id="map" role="application" aria-label="Flood map"></div>
+<div id="top">
+  <div id="title" class="card">
+    <h1 data-t="title">Paraguay River flood map</h1>
+    <p id="sub" data-t="loading">Loading…</p>
+    <div class="row">
+      <select id="goto" aria-label="Go to" style="width:auto;min-height:34px;font-size:13px;padding:4px 8px;border-radius:999px"></select>
+      <div class="seg" id="baseSeg" style="grid-template-columns:1fr 1fr;border-radius:999px;min-width:0"><button data-k="t" aria-pressed="true" data-t="topo">Terrain</button><button data-k="b" aria-pressed="false" data-t="sat">Satellite</button></div>
+      <button class="pill" id="aboutBtn" data-t="how">How it works</button>
+      <button class="pill" id="langBtn" aria-label="Español / English">ES</button>
+    </div>
+  </div>
+  <div id="ctl" class="card">
+    <div><label for="scen" data-t="scenario">Scenario</label><select id="scen"></select></div>
+    <div><label data-t="outcome">Outcome within it</label>
+      <div class="seg" id="band" role="group">
+        <button data-b="p10" aria-pressed="false" data-t="better">Better</button>
+        <button data-b="p50" aria-pressed="true" data-t="typical">Typical</button>
+        <button data-b="p90" aria-pressed="false" data-t="worse">Worse</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+#time{position:fixed;z-index:1000;left:calc(8px + env(safe-area-inset-left));right:calc(8px + env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom));padding:9px 11px 7px;max-width:760px;margin:0 auto}
+#trow{display:flex;align-items:center;gap:10px}
+#play{width:44px;height:44px;border-radius:50%;border:0;background:var(--teal);color:#fff;display:grid;place-items:center;cursor:pointer;flex:none}
+#play svg{width:20px;height:20px;fill:currentColor}
+#dwrap{flex:1}
+#dlabel{font-size:17px;font-weight:700;line-height:1.15}
+#dsub{font-size:12.5px;color:var(--muted)}
+#today{flex:none}
+#slider{width:100%;margin:6px 0 0;accent-color:var(--teal);height:28px}
+#ticks{position:relative;height:16px;font-size:11px;color:var(--muted);margin:0 8px}
+#ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+#legend{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:12px;color:var(--muted);margin-top:2px}
+#legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:5px}
+#speed{flex:none;min-width:44px}
+#busy{position:fixed;z-index:1001;left:50%;top:calc(50% - 20px);transform:translateX(-50%);padding:10px 14px;font-size:13px;display:none}
+</style>
+<section id="time" class="card" aria-label="Timeline">
+  <div id="trow">
+    <button id="play" aria-label="Play"><svg viewBox="0 0 24 24"><path id="playIcon" d="M7 4l14 8-14 8z"/></svg></button>
+    <div id="dwrap"><div id="dlabel">—</div><div id="dsub">—</div></div>
+    <button class="pill" id="speed" aria-label="Speed">1×</button>
+    <button class="pill" id="today" data-t="todayBtn">Today</button>
+  </div>
+  <input type="range" id="slider" min="0" max="1" value="0" aria-label="Date">
+  <div id="ticks"></div>
+  <div id="legend">
+    <span><i style="background:#3b82f6"></i><span data-t="lgWet">Under water now and then</span></span>
+    <span><i style="background:var(--orange)"></i><span data-t="lgNew">Newly under water</span></span>
+    <span><i style="background:#94a3b8"></i><span data-t="lgDry">Dry again</span></span>
+    <span><i style="background:#1d4ed8"></i><span data-t="lgDeep">Darker = deeper</span></span>
+    <span><i style="background:#a855f7"></i><span data-t="lgCut">Below the river, cut off by higher ground</span></span>
+    <label style="cursor:pointer"><input type="checkbox" id="pondBox" style="width:16px;height:16px;vertical-align:-3px;margin:0 5px 0 0;accent-color:#ca8a04"><i style="background:#facc15"></i><span data-t="lgPond">Low spots where rain collects</span></label>
+  </div>
+</section>
+<div id="busy" class="card" data-t="loadingTiles">Loading map tiles…</div>
+
+<style>
+.gmk{background:var(--panel);color:var(--ink);border-radius:999px;padding:3px 9px 3px 7px;font-size:12.5px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.35);border:2px solid var(--teal);display:inline-flex;gap:5px;align-items:center;cursor:pointer;transform:translate(-50%,-50%)}
+.gmk b{font-weight:700}
+.gmk.rec{border-color:#dc2626}
+.gmk .dot{width:8px;height:8px;border-radius:50%;background:var(--teal)}
+.gmk.rec .dot{background:#dc2626}
+.plb{color:#fff;font-size:12px;font-weight:600;text-shadow:0 0 3px #000,0 0 6px #000;white-space:nowrap;transform:translate(-50%,-50%);pointer-events:none}
+.plb.r0{font-size:15px;font-weight:700}.plb.r1{font-size:13.5px;font-weight:700}.plb.r2{font-size:12.5px}.plb.r3{font-size:12px;font-weight:500}.plb.r4{font-size:11.5px;font-weight:500}.plb.r5,.plb.r6{font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#f1f5f9;opacity:.9}.plb.r5{font-size:11px}
+</style>
+
+<style>
+#sheet{position:fixed;z-index:1100;left:calc(10px + env(safe-area-inset-left));right:calc(10px + env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto;max-height:min(78vh,720px);overflow:auto;padding:14px 16px 16px;display:none}
+#sheet h2{font-size:20px;margin:0 36px 2px 0;line-height:1.2}
+#sheet h3{font-size:15px;margin:16px 0 4px}
+#sheet p,#sheet li{font-size:14.5px}
+#sheet ul{padding-left:18px;margin:6px 0}
+#close{position:absolute;top:8px;right:8px;width:40px;height:40px;border-radius:50%;border:0;background:var(--chip);font-size:22px;line-height:1;cursor:pointer}
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.kv div{background:var(--chip);border-radius:10px;padding:8px 10px}
+.kv b{display:block;font-size:20px;line-height:1.15}
+.kv span{font-size:12px;color:var(--muted)}
+#gchart{width:100%;height:190px;display:block}
+.muted{color:var(--muted);font-size:13px}
+a{color:var(--teal)}
+</style>
+<section id="sheet" class="card" role="dialog" aria-modal="false"><button id="close" aria-label="Close">×</button><div id="sheetBody"></div></section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// ---------- words ----------
+const T = {
+  en: {title:'Paraguay River flood map', loading:'Loading…', how:'How it works', scenario:'Scenario', outcome:'Outcome within it',
+    better:'Better', typical:'Typical', worse:'Worse', topo:'Terrain', sat:'Satellite', todayBtn:'Today', lgWet:'Under water', lgNew:'Newly flooded',
+    lgDry:'Dry again', lgDeep:'Darker = deeper', lgCut:'Below the river, cut off by higher ground', lgPond:'Low spots where rain collects', loadingTiles:'Loading map tiles…', goto:'Go to…',
+    sub:d=>`Gauges read ${d} · model, not an official forecast`, todayIs:'Today, from the latest readings',
+    dayN:n=>`${n} day${n===1?'':'s'} from now`, record:'record', recordOf:'Record', crest:'Crest', chance:'Chance above record',
+    readNow:'Reading now', onDate:'On this date', shortRec:'short record', method:'How this gauge is forecast',
+    play:'Play', pause:'Pause',
+    scen:{ALL:'All outcomes (weighted)',A:'A · Fast crest, early relief',B:'B · Wet El Niño summer (base case)',C:'C · Extreme summer',D:'D · Double crest (1982-83 path)'},
+    gaugeNote:(g)=> g.method==='model' ? 'Asunción is modelled directly: river balance with forecast rain, upstream water, the Paraná backing up, and 6,000 simulated seasons.'
+      : `Follows Asunción ${Math.abs(g.lag)} day${Math.abs(g.lag)===1?'':'s'} ${g.lag>0?'ahead':'behind'}${g.method==='change'?', by how much Asunción rises or falls':''}. Tested on past floods it never saw: typical error ${fmt(g.err30)} m a month ahead, ${fmt(g.err90)} m three months ahead.`,
+    zeroNote:(g)=>`Gauge zero is ${fmt(g.zero)} m above sea level, so the water surface now is about ${fmt(g.zero+g.today)} m. (${g.zero_source})`},
+  es: {title:'Mapa de la crecida del río Paraguay', loading:'Cargando…', how:'Cómo funciona', scenario:'Escenario', outcome:'Resultado dentro de él',
+    better:'Mejor', typical:'Típico', worse:'Peor', topo:'Relieve', sat:'Satélite', todayBtn:'Hoy', lgWet:'Bajo agua', lgNew:'Recién inundado',
+    lgDry:'Seco otra vez', lgDeep:'Más oscuro = más profundo', lgCut:'Bajo el nivel del río, pero separado por terreno más alto', lgPond:'Bajos donde se junta la lluvia', loadingTiles:'Cargando el mapa…', goto:'Ir a…',
+    sub:d=>`Lecturas del ${d} · es un modelo, no un pronóstico oficial`, todayIs:'Hoy, según las últimas lecturas',
+    dayN:n=>`dentro de ${n} día${n===1?'':'s'}`, record:'récord', recordOf:'Récord', crest:'Pico', chance:'Probabilidad de superar el récord',
+    readNow:'Lectura de hoy', onDate:'En esta fecha', shortRec:'registro corto', method:'Cómo se pronostica esta escala',
+    play:'Reproducir', pause:'Pausa',
+    scen:{ALL:'Todos los resultados (ponderados)',A:'A · Pico rápido, alivio temprano',B:'B · Verano lluvioso de El Niño (caso base)',C:'C · Verano extremo',D:'D · Doble pico (como 1982-83)'},
+    gaugeNote:(g)=> g.method==='model' ? 'Asunción se modela directamente: balance del río con la lluvia pronosticada, el agua que viene de aguas arriba, el remanso del Paraná y 6.000 temporadas simuladas.'
+      : `Sigue a Asunción con ${Math.abs(g.lag)} día${Math.abs(g.lag)===1?'':'s'} de ${g.lag>0?'adelanto':'atraso'}${g.method==='change'?', según cuánto sube o baja Asunción':''}. Probado en crecidas pasadas que no vio: error típico de ${fmt(g.err30)} m a un mes y ${fmt(g.err90)} m a tres meses.`,
+    zeroNote:(g)=>`El cero de la escala está a ${fmt(g.zero)} m sobre el nivel del mar: el agua está hoy a unos ${fmt(g.zero+g.today)} m. (${g.zero_source})`}
+};
+let lang = 'en';
+try { lang = localStorage.getItem('rpLang') || ((navigator.language||'').startsWith('es') ? 'es' : 'en'); } catch(e) { lang = (navigator.language||'').startsWith('es') ? 'es' : 'en'; }
+const t = k => T[lang][k];
+function fmt(v, n=2){ if(v==null||!isFinite(v)) return '—'; const s=(+v).toFixed(n); return lang==='es'? s.replace('.',',') : s; }
+
+// ---------- state ----------
+let F, IDX, PLACES, day = 0, scen = 'ALL', band = 'p50', playing = false, speed = 1, sel = 'asuncion';
+const Q = new Float32Array(256); for (let c=1;c<255;c++) Q[c] = -1 + 0.06*(c-1);
+
+// ---------- map ----------
+window.map = null; const map = window.map = L.map('map', {zoomControl:false, minZoom:6, maxZoom:15, worldCopyJump:false, attributionControl:true,
+  maxBounds:[[-27.75,-59.2],[-19.85,-56.7]], maxBoundsViscosity:0.9}).setView([-25.29,-57.62], 11);
+map.attributionControl.setPrefix(false);
+map.attributionControl.addAttribution('Terrain: FABDEM v1-2, Univ. of Bristol (CC BY-NC-SA 4.0) · Imagery: Copernicus Sentinel-2 (ESA), Microsoft Planetary Computer · Water: JRC Global Surface Water · Gauges: DMH Paraguay · Roads, water, places: © OpenStreetMap contributors via Overture Maps');
+if (matchMedia('(pointer:fine)').matches) L.control.zoom({position:'bottomright'}).addTo(map);
+
+// ---------- tile sheets (plain image files, each holding up to 16 tiles of one zoom level) ----------
+let pending = 0;
+function busy(d){ pending += d; $('busy').style.display = pending>0 ? 'block' : 'none'; }
+function findSrc(z,x,y,kind){
+  // flood data exists at every zoom up to 12 wherever there is anything to show, so never stretch a coarser tile:
+  // that drew whole squares blue. Past zoom 12 the zoom-12 tile is enlarged.
+  const lo = kind === 'd' ? Math.min(z, 12) : kind === 'b' ? 9 : 7;  // low-zoom satellite composites have gaps: the terrain shows there
+  for (let zz=Math.min(z, kind==='d' ? 12 : 14); zz>=lo; zz--) {
+    const s = z-zz, xs = x>>s, ys = y>>s, e = IDX[`${zz}/${xs}/${ys}`]?.[kind];
+    if (e) return {z:zz, x:xs, y:ys, s, ox:x-(xs<<s), oy:y-(ys<<s), file:e[0], sx:e[1], sy:e[2]};
+  }
+  return null;
+}
+// base imagery: a div showing its part of a sheet as background (no canvas, so phones stay light);
+// past zoom 12 the picture is enlarged on a small canvas instead, which keeps it smooth on iPhone
+const Base = L.GridLayer.extend({
+  createTile(c, done){
+    const src = IDX && findSrc(c.z, c.x, c.y, this.options.kind);
+    if (src && src.z === c.z) {
+      const el = document.createElement('div'), [w, h] = IDX._sheets[src.file];
+      el.style.cssText = `background:url("${src.file}") ${-src.sx}px ${-src.sy}px / ${w}px ${h}px no-repeat`;
+      setTimeout(() => done(null, el), 0); return el;
+    }
+    const cv = document.createElement('canvas'); cv.width = cv.height = 256;
+    if (!src) { setTimeout(() => done(null, cv), 0); return cv; }
+    sheetImg(src.file).then(im => { const ctx = cv.getContext('2d'), sz = 256 >> src.s || 1; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(im, src.sx + src.ox*sz, src.sy + src.oy*sz, sz, sz, 0, 0, 256, 256); done(null, cv); }).catch(() => done(null, cv));
+    return cv;
+  }
+});
+
+// flood overlay: decode each data tile once into two byte arrays, then colour it per date on a small canvas
+const imgs = new Map();
+function sheetImg(file){
+  if (!imgs.has(file)) { busy(1); imgs.set(file, new Promise((res, rej) => { const im = new Image(); im.decoding = 'async';
+    im.onload = () => { busy(-1); res(im); }; im.onerror = () => { busy(-1); rej(new Error(file)); }; im.src = file; })); }
+  return imgs.get(file);
+}
+const dec = document.createElement('canvas'); dec.width = dec.height = 256;
+const decCtx = dec.getContext('2d', {willReadFrequently:true});
+const dataCache = new Map();
+function dataArrays(src){
+  const k = `${src.z}/${src.x}/${src.y}`;
+  if (!dataCache.has(k)) dataCache.set(k, sheetImg(src.file).then(im => {
+    decCtx.clearRect(0, 0, 256, 256); decCtx.drawImage(im, src.sx, src.sy, 256, 256, 0, 0, 256, 256);
+    const px = decCtx.getImageData(0, 0, 256, 256).data;
+    const code = new Uint8Array(65536), ch = new Uint8Array(65536), gr = new Uint8Array(65536), pond = new Uint8Array(65536);
+    for (let i=0, j=0; i<65536; i++, j+=4) { code[i] = px[j]; ch[i] = px[j+1] & 127; pond[i] = px[j+1] >> 7; gr[i] = px[j+2]; }
+    return {code, ch, gr, pond};
+  }));
+  return dataCache.get(k);
+}
+let COLORS = new Uint32Array(32768), CUT = new Uint8Array(32768), showPond = false; // [chainBin<<8 | code]
+
+const rgba = (r,g,b,a) => ((a<<24)|(b<<16)|(g<<8)|r)>>>0;
+const CUTC = rgba(168,85,247,140), PONDC = rgba(250,204,21,170);
+const freeCanvas = e => { const el = e.tile; if (el && el.getContext) { el._a = null; el.width = el.height = 0; } };
+const Flood = L.GridLayer.extend({
+  createTile(c, done){
+    const src = IDX && findSrc(c.z, c.x, c.y, 'd');
+    if (!src) { const el = document.createElement('div'); setTimeout(() => done(null, el), 0); return el; }
+    const cv = document.createElement('canvas'); cv.width = cv.height = 256; cv._src = src;
+    dataArrays(src).then(a => { cv._a = a; paint(cv); done(null, cv); }).catch(() => done(null, cv));
+    return cv;
+  }
+});
+function paint(cv){
+  const a = cv._a, src = cv._src; if (!a) return;
+  const ctx = cv.getContext('2d'), img = ctx.createImageData(256, 256), out = new Uint32Array(img.data.buffer);
+  const C = COLORS, K = CUT, P = showPond ? PONDC : 0, U = CUTC, code = a.code, ch = a.ch, gr = a.gr, pd = a.pond;
+  if (!src.s) {
+    for (let i=0; i<65536; i++) { const k = ch[i]<<8; let v = C[k | (code[i] || 1)]; if (!v)  // the permanent river (0) is always under water
+      v = K[k | gr[i]] ? U : (pd[i] ? P : 0); out[i] = v; }
+  } else {
+    // zoomed past the data: interpolate the flood level between data cells, so edges stay smooth instead of turning into squares
+    const sz = 256 >> src.s || 1, f = sz / 256, x0 = src.ox*sz, y0 = src.oy*sz;
+    for (let yy=0, o=0; yy<256; yy++) {
+      const fy = Math.min(Math.max(y0 + (yy+0.5)*f - 0.5, 0), 254.999), iy = fy|0, ty = fy - iy;
+      for (let xx=0; xx<256; xx++, o++) {
+        const fx = Math.min(Math.max(x0 + (xx+0.5)*f - 0.5, 0), 254.999), ix = fx|0, tx = fx - ix;
+        const i00 = iy*256 + ix, i10 = i00+1, i01 = i00+256, i11 = i01+1;
+        const n = (ty < 0.5 ? (tx < 0.5 ? i00 : i10) : (tx < 0.5 ? i01 : i11));
+        // no-data cells (255) lie above any level the river reaches: treat them as high ground so edges blend smoothly
+        const c00 = code[i00] || 1, c10 = code[i10] || 1, c01 = code[i01] || 1, c11 = code[i11] || 1;
+        let c = ((c00*(1-tx) + c10*tx)*(1-ty) + (c01*(1-tx) + c11*tx)*ty + 0.5) | 0;
+        if (c > 254) c = 254;
+        let m = i00, mc = c00; if (c10 < mc) { m = i10; mc = c10; } if (c01 < mc) { m = i01; mc = c01; } if (c11 < mc) m = i11;
+        if (code[n] === 255 && c >= 250) c = 255;
+        const kk = ch[m]<<8; let v = C[kk | c]; if (!v) v = K[(ch[n]<<8) | gr[n]] ? U : (pd[n] ? P : 0); out[o] = v;
+      }
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+}
+
+// ---------- levels along the river ----------
+function levelsOn(d){ // each gauge's level on day d for the chosen scenario/outcome
+  return F.gauges.map(g => d===0 ? g.today : g.sc[scen][band][d]);
+}
+function lut(levels){ // stage for each 5 km bin along the river, interpolated between gauges
+  const pts = F.gauges.map((g,i) => [g.chainage, levels[i]]).sort((p,q) => p[0]-q[0]);
+  const L = new Float32Array(128);
+  for (let b=0; b<128; b++) { const c = b*10; let v;
+    if (c <= pts[0][0]) v = pts[0][1]; else if (c >= pts[pts.length-1][0]) v = pts[pts.length-1][1];
+    else for (let k=1; k<pts.length; k++) if (c <= pts[k][0]) { const [c0,v0] = pts[k-1], [c1,v1] = pts[k]; v = v0 + (v1-v0)*(c-c0)/(c1-c0); break; }
+    L[b] = v; }
+  return L;
+}
+function buildColors(){
+  const now = lut(levelsOn(0)), then = lut(levelsOn(day)), same = day === 0;
+  const C = new Uint32Array(32768), K = new Uint8Array(32768);
+  const wet = [rgba(125,184,255,150), rgba(59,130,246,170), rgba(29,78,216,190)];
+  const nw = [rgba(251,146,60,175), rgba(234,88,12,195), rgba(154,52,18,210)];
+  const dry = rgba(203,213,225,105);
+  for (let b=0; b<128; b++) { const s = then[b], s0 = now[b];
+    for (let c=1; c<255; c++) { const q = Q[c], k = (b<<8)|c;
+      if (q <= s) { const d = s - q, lvl = d < 0.5 ? 0 : d < 1.5 ? 1 : 2; C[k] = (same || q <= s0) ? wet[lvl] : nw[lvl]; }
+      else if (q <= s0) C[k] = dry;
+      if (q <= s) K[k] = 1;
+    } }
+  COLORS = C; CUT = K;
+}
+let raf = 0;
+function redraw(){
+  if (raf) return;
+  raf = requestAnimationFrame(() => { raf = 0; buildColors();
+    for (const k in flood._tiles) { const tl = flood._tiles[k]; if (tl.el && tl.el._a) paint(tl.el); }
+    updateMarkers(); updateLabels(); });
+}
+
+// ---------- markers ----------
+const markers = {};
+function addMarkers(){
+  F.gauges.forEach(g => {
+    const icon = L.divIcon({className:'', html:`<div class="gmk" id="mk-${g.id}"><span class="dot"></span><span>${esc(g.name)}</span><b></b></div>`, iconSize:[0,0]});
+    markers[g.id] = L.marker([g.lat, g.lon], {icon, keyboard:true, title:g.name, zIndexOffset:1000}).addTo(map).on('click', () => { sel = g.id; openGauge(g); updateLabels(); });
+  });
+}
+function updateMarkers(){
+  const lv = levelsOn(day);
+  F.gauges.forEach((g,i) => { const el = $('mk-'+g.id); if (!el) return;
+    el.querySelector('b').textContent = fmt(lv[i]) + ' m';
+    el.classList.toggle('rec', !shortRecord(g) && lv[i] > g.record); });
+}
+const shortRecord = g => ['isla-margarita','humaita'].includes(g.id);
+
+// place labels: ~1,800 towns and barrios, shown by importance for the zoom, never overlapping each other or the gauges
+const plLayer = L.layerGroup().addTo(map);
+const PL_Z = [7,9,10,11,12,13,14], PL_FS = [15,13.5,12.5,12,11.5,11,10.5];
+function addPlaces(){
+  PLACES = PLACES.filter(p => !F.gauges.some(g => g.name === p.n));
+  const icon = p => p.ic || (p.ic = L.divIcon({className:'', html:`<div class="plb r${p.r}">${esc(p.n)}</div>`, iconSize:[0,0]}));
+  const showP = () => {
+    const z = map.getZoom(), b = map.getBounds().pad(0.1), boxes = [], keep = new Set();
+    const hit = (x0,y0,x1,y1) => boxes.some(q => x0 < q[2] && x1 > q[0] && y0 < q[3] && y1 > q[1]);
+    F.gauges.forEach(g => { const pt = map.latLngToContainerPoint([g.lat, g.lon]); boxes.push([pt.x-8, pt.y-13, pt.x+120, pt.y+13]); });
+    for (const p of PLACES) {
+      if (z < PL_Z[p.r] || !b.contains([p.lat, p.lon])) continue;
+      const pt = map.latLngToContainerPoint([p.lat, p.lon]), fs = PL_FS[p.r] + (z >= 15 ? 1 : 0);
+      const w = p.n.length * fs * (p.r >= 5 ? 0.62 : 0.56) / 2 + 4, h = fs * 0.75 + 3;
+      if (hit(pt.x-w, pt.y-h, pt.x+w, pt.y+h)) continue;
+      boxes.push([pt.x-w, pt.y-h, pt.x+w, pt.y+h]); keep.add(p);
+      if (keep.size >= 260) break;
+    }
+    PLACES.forEach(p => { if (p.m && !keep.has(p) && plLayer.hasLayer(p.m)) plLayer.removeLayer(p.m); });
+    keep.forEach(p => { if (!p.m) p.m = L.marker([p.lat, p.lon], {icon: icon(p), interactive:false, keyboard:false}); if (!plLayer.hasLayer(p.m)) plLayer.addLayer(p.m); });
+  };
+  map.on('moveend', showP); showP();
+}
+
+// ---------- timeline ----------
+const dateOf = d => { const s = new Date(F.start+'T12:00:00'); s.setDate(s.getDate()+d); return s; };
+const dfmt = (dt, o) => new Intl.DateTimeFormat(lang==='es'?'es-PY':'en-GB', o).format(dt);
+function updateLabels(){
+  const dt = dateOf(day);
+  $('dlabel').textContent = dfmt(dt, {weekday:'short', day:'numeric', month:'short', year:'numeric'});
+  const gi = F.gauges.findIndex(g => g.id === sel), g = F.gauges[gi], lv = levelsOn(day)[gi];
+  const head = day === 0 ? t('todayIs') : t('dayN')(day);
+  $('dsub').textContent = `${head} · ${g.name} ${fmt(lv)} m` + (day ? ` (${lv>=g.today?'+':''}${fmt(lv-g.today)})` : '');
+  $('slider').value = day;
+}
+function buildTicks(){
+  const tk = $('ticks'); tk.innerHTML = ''; const n = F.days - 1;
+  for (let d=1; d<=n; d++) { const dt = dateOf(d); if (dt.getDate() === 1) {
+    const sp = document.createElement('span'); sp.style.left = (100*d/n)+'%';
+    sp.textContent = dfmt(dt, {month:'short'}); tk.appendChild(sp); } }
+}
+let timer = 0;
+function setPlay(on){
+  playing = on; $('playIcon').setAttribute('d', on ? 'M6 4h4v16H6zM14 4h4v16h-4z' : 'M7 4l14 8-14 8z');
+  $('play').setAttribute('aria-label', on ? t('pause') : t('play'));
+  clearInterval(timer);
+  if (on) { if (day >= F.days-1) day = 0;
+    timer = setInterval(() => { day = Math.min(F.days-1, day+speed); redraw(); if (day >= F.days-1) setPlay(false); }, 110); }
+}
+
+// ---------- sheets ----------
+function openSheet(html){ $('sheetBody').innerHTML = html; $('sheet').style.display = 'block'; $('time').style.visibility = 'hidden'; $('close').focus(); }
+function closeSheet(){ $('sheet').style.display = 'none'; $('time').style.visibility = ''; }
+function openGauge(g){
+  const s = g.sc[scen], lv = levelsOn(day)[F.gauges.indexOf(g)];
+  const rec = shortRecord(g) ? `${fmt(g.record)} m · ${t('shortRec')}` : `${fmt(g.record)} m (${g.record_date.slice(0,4)})`;
+  const ch = shortRecord(g) ? '—' : Math.round(s.p_record*100)+'%';
+  openSheet(`<h2>${esc(g.name)}</h2><p class="muted">${esc(T[lang].scen[scen])}</p>
+    <div class="kv"><div><span>${t('readNow')}</span><b>${fmt(g.today)} m</b><span>${esc(g.today_date)}</span></div>
+    <div><span>${t('onDate')}</span><b>${fmt(lv)} m</b><span>${dfmt(dateOf(day), {day:'numeric', month:'short'})}</span></div>
+    <div><span>${t('crest')}</span><b>${fmt(s.peak[{p10:0,p50:1,p90:2}[band]])} m</b><span>${fmt(s.peak[0])}–${fmt(s.peak[2])} · ${dfmt(new Date(s.crest+'T12:00:00'), {day:'numeric', month:'short'})}</span></div></div>
+    <svg id="gchart" role="img" aria-label="Level chart"></svg>
+    <p class="muted">${t('recordOf')}: ${rec} · ${t('chance')}: ${ch}</p>
+    <h3>${t('method')}</h3><p>${esc(T[lang].gaugeNote(g))}</p><p class="muted">${esc(T[lang].zeroNote(g))}</p>`);
+  drawGauge(g);
+}
+function drawGauge(g){
+  const svg = $('gchart'), W = svg.clientWidth || 320, H = 190, m = {l:34, r:8, t:10, b:20};
+  const s = g.sc[scen], rs = new Date(g.recent.start+'T12:00:00'), st = dateOf(0);
+  const x0 = -g.recent.v.length + 1, x1 = F.days - 1;
+  const all = [...g.recent.v, ...s.p10, ...s.p90, g.record]; const lo = Math.floor(Math.min(...all)-0.3), hi = Math.ceil(Math.max(...all)+0.3);
+  const X = d => m.l + (d - x0)/(x1 - x0)*(W-m.l-m.r), Y = v => m.t + (hi - v)/(hi - lo)*(H-m.t-m.b);
+  const off = Math.round((st - rs)/864e5);
+  const path = arr => arr.map((v,i) => `${i?'L':'M'}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join('');
+  const area = s.p90.map((v,i) => `${i?'L':'M'}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join('') + s.p10.map((v,i) => [i,v]).reverse().map(([i,v]) => `L${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join('') + 'Z';
+  const obs = g.recent.v.map((v,i) => `${i?'L':'M'}${X(i-off).toFixed(1)},${Y(v).toFixed(1)}`).join('');
+  let grid = ''; for (let v=lo; v<=hi; v++) grid += `<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" opacity=".12"/><text x="${m.l-5}" y="${Y(v)+4}" font-size="11" text-anchor="end" fill="currentColor" opacity=".7">${v}</text>`;
+  let ticks = ''; for (let d=x0; d<=x1; d++) { const dt = dateOf(d); if (dt.getDate()===1 && (dt.getMonth()%2===0)) ticks += `<text x="${X(d)}" y="${H-5}" font-size="11" text-anchor="middle" fill="currentColor" opacity=".7">${dfmt(dt,{month:'short'})}</text>`; }
+  const recY = Y(g.record);
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.innerHTML = grid + ticks + (shortRecord(g) ? '' : `<line x1="${m.l}" x2="${W-m.r}" y1="${recY}" y2="${recY}" stroke="#dc2626" stroke-dasharray="4 3"/><text x="${W-m.r}" y="${recY-4}" font-size="11" text-anchor="end" fill="#dc2626">${t('record')} ${fmt(g.record)}</text>`)
+    + `<path d="${area}" fill="#2563eb" opacity=".18"/><path d="${path(s[band])}" fill="none" stroke="#2563eb" stroke-width="2"/>`
+    + `<path d="${obs}" fill="none" stroke="currentColor" stroke-width="2"/>`
+    + `<line x1="${X(day)}" x2="${X(day)}" y1="${m.t}" y2="${H-m.b}" stroke="#ea580c" stroke-width="2"/>`;
+}
+function off(l){ // latest official DMH bulletin, if the daily run found one
+  const o = F.drivers?.official, a = o?.stations?.asuncion, ds = o?.dates || [];
+  if (!a || !a.length) return '';
+  const pts = a.map((v,i) => `${fmt(v)} m ${l==='es'?'el':'on'} ${esc(ds[i]||'')}`).join(', ');
+  return l === 'es' ? `Último boletín oficial de la DMH (${esc(o.issued||'')}): Asunción ${pts}.` : `Latest official DMH bulletin (${esc(o.issued||'')}): Asunción ${pts}. ${esc(o.foro||'')}`;
+}
+function openAbout(){
+  const d = F.drivers, en = lang === 'en';
+  const g = Object.fromEntries(F.gauges.map(x => [x.id, x]));
+  openSheet(en ? `<h2>How this map works</h2>
+  <p>Blue shows ground the river covers; orange shows ground that is dry today but under water on the date you pick; grey shows ground flooded today that has dried out by then. Drag the timeline or press play to step day by day to 31 August 2027.</p>
+  <h3>Where the levels come from</h3><ul>
+  <li>Today's levels are the DMH readings at ${F.gauges.length} gauges from Bahía Negra to Humaitá.</li>
+  <li>Asunción is forecast with a river-balance model run 6,000 times: water already coming from upstream, forecast and random rain, the Paraná backing up at the confluence, the Pantanal and El Niño (${esc(d?.enso?.note||'')}). The scenarios A–D are groups of those runs.</li>
+  <li>Every other gauge follows Asunción with its own lead or lag, fitted on the floods of 1983, 1992, 1998, 2014, 2016, 2018, 2019 and 2026 and tested on floods it never saw. Better / Typical / Worse are the 10%, 50% and 90% outcomes.</li></ul>
+  <h3>Where the water goes</h3><ul>
+  <li>Terrain: FABDEM, a 30 m bare-earth elevation model (trees and buildings removed), the most accurate terrain openly available for the whole river; the 1 m survey of Asunción's bañados exists but has to be requested from the MOPC or the IDB. A spot is flooded when the river's water surface (metres above sea level) is higher than the ground <i>and</i> lower ground joins it to the river.</li>
+  <li>The water surface slopes downstream: each gauge's zero is tied to sea level (1996 Hidrovía survey: Asunción 54.04 m, Concepción 65.13 m, Pilar 46.46 m and others; the rest from the river's slope), and the level is interpolated between gauges.</li>
+  <li>Checked against water seen by Sentinel-2 on 13–16 Dec 2026 (open ground): the map covers 98% of it near Asunción, 99% near Villeta, 96% near Concepción and 69% near Rosario. It floods too much around Alberdi and is unreliable from Pilar to Humaitá (Ñeembucú wetlands). North of Concepción there was no clear high-water image to check against. With the same terrain, crecidasparaguay.app got 34 of 38 reported flood spots in Asunción right to within a block.</li></ul>
+  <h3>Limits</h3><ul>
+  <li>30 m pixels: a single house, wall or street can be wrong. Dikes and defences (e.g. Clorinda, parts of the Costanera) are only seen if the terrain shows them.</li>
+  <li>Purple: ground lower than the river on that date but walled off by higher ground (a road, a dike, a ridge). It stays dry only while that barrier holds and drains don't back up.</li><li>Yellow (tick the box): hollows at least 0.3 m deep with no outlet, where rain runoff collects, anywhere near the river. From 30 m terrain, so streets, culverts and drains are not modelled: treat it as a guide to low spots, not a rain flood forecast.</li><li>Water under dense forest is not shown.</li>
+  <li>Northern gauges (Bahía Negra to Vallemí) follow Asunción only loosely: expect larger errors there.</li></ul>
+  <p><b>This is not an official forecast.</b> Follow the DMH (meteorologia.gov.py), the SEN and your municipality. Emergencies: 911.</p>
+  <p class="muted">Model run ${esc(F.run_date)}. ${off('en')}</p>`
+  : `<h2>Cómo funciona este mapa</h2>
+  <p>Azul: terreno que cubre el río; naranja: terreno seco hoy que estaría bajo agua en la fecha elegida; gris: terreno inundado hoy que ya se secó en esa fecha. Mové la línea de tiempo o tocá reproducir para avanzar día a día hasta el 31 de agosto de 2027.</p>
+  <h3>De dónde salen las alturas</h3><ul>
+  <li>Las de hoy son las lecturas de la DMH en ${F.gauges.length} escalas, de Bahía Negra a Humaitá.</li>
+  <li>Asunción se pronostica con un modelo de balance del río corrido 6.000 veces: el agua que ya viene de aguas arriba, la lluvia pronosticada y al azar, el remanso del Paraná en la confluencia, el Pantanal y El Niño. Los escenarios A–D son grupos de esas corridas.</li>
+  <li>Cada otra escala sigue a Asunción con su propio adelanto o atraso, ajustado con las crecidas de 1983, 1992, 1998, 2014, 2016, 2018, 2019 y 2026 y probado en crecidas que no vio. Mejor / Típico / Peor son los resultados del 10 %, 50 % y 90 %.</li></ul>
+  <h3>Hasta dónde llega el agua</h3><ul>
+  <li>Terreno: FABDEM, un modelo de elevación de 30 m sin árboles ni edificios, el más preciso disponible en abierto para todo el río; el relevamiento de 1 m de los bañados de Asunción existe pero hay que pedirlo al MOPC o al BID. Un lugar se inunda cuando la superficie del río (metros sobre el nivel del mar) está más alta que el suelo <i>y</i> hay terreno más bajo que lo une al río.</li>
+  <li>La superficie del agua baja con el río: el cero de cada escala está referido al nivel del mar (estudio de la Hidrovía de 1996: Asunción 54,04 m, Concepción 65,13 m, Pilar 46,46 m y otras; las demás, por la pendiente del río) y la altura se interpola entre escalas.</li>
+  <li>Comparado con el agua que vio el satélite Sentinel-2 entre el 13 y el 16 de diciembre de 2026 (terreno abierto): el mapa cubre el 98 % cerca de Asunción, el 99 % cerca de Villeta, el 96 % cerca de Concepción y el 69 % cerca de Rosario. Inunda de más alrededor de Alberdi y no es confiable de Pilar a Humaitá (esteros del Ñeembucú). Al norte de Concepción no hubo imagen clara con el río alto para comparar. Con el mismo terreno, crecidasparaguay.app acertó a una cuadra en 34 de 38 lugares con agua informados en Asunción.</li></ul>
+  <h3>Límites</h3><ul>
+  <li>Píxeles de 30 m: una casa, un muro o una calle pueden salir mal. Diques y defensas (por ejemplo Clorinda o partes de la Costanera) solo se ven si el terreno los muestra.</li>
+  <li>Violeta: terreno más bajo que el río en esa fecha pero separado por terreno más alto (una ruta, un dique, una loma). Sigue seco mientras esa barrera aguante y los desagües no se devuelvan.</li><li>Amarillo (marcá la casilla): bajos de 0,3 m o más sin salida, donde se junta el agua de lluvia, cerca del río. Con terreno de 30 m no se ven calles, alcantarillas ni desagües: es una guía de los bajos, no un pronóstico de inundación por lluvia.</li><li>No muestra agua bajo el monte cerrado.</li>
+  <li>Las escalas del norte (Bahía Negra a Vallemí) siguen a Asunción solo de forma aproximada: ahí el error es mayor.</li></ul>
+  <p><b>No es un pronóstico oficial.</b> Seguí a la DMH (meteorologia.gov.py), la SEN y tu municipio. Emergencias: 911.</p>
+  <p class="muted">Corrida del ${esc(F.run_date)}. ${off('es')}</p>`);
+}
+
+// ---------- tap a spot ----------
+function zeroAt(c){ const g = F.gauges.slice().sort((a,b) => a.chainage-b.chainage), x = g.map(v => v.chainage), y = g.map(v => v.zero);
+  if (c <= x[0]) return y[0]; if (c >= x[x.length-1]) return y[y.length-1];
+  for (let i=1;i<x.length;i++) if (c <= x[i]) return y[i-1] + (y[i]-y[i-1])*(c-x[i-1])/(x[i]-x[i-1]); }
+const popup = L.popup({maxWidth:290, autoPanPaddingTopLeft:[10,170], autoPanPaddingBottomRight:[10,240]});
+map.on('click', async e => {
+  const z = 12, n = 2**z, lat = e.latlng.lat*Math.PI/180;
+  const fx = (e.latlng.lng+180)/360*n, fy = (1 - Math.log(Math.tan(lat) + 1/Math.cos(lat))/Math.PI)/2*n;
+  const x = Math.floor(fx), y = Math.floor(fy), i = Math.floor((fy-y)*256)*256 + Math.floor((fx-x)*256);
+  const src = findSrc(z, x, y, 'd'), es = lang === 'es';
+  let html;
+  if (!src) html = es ? 'Terreno alto: ninguna crecida de los escenarios llega acá.' : 'High ground: no scenario brings the river here.';
+  else {
+    const a = await dataArrays(src), code = a.code[i], gc = a.gr[i], c = a.ch[i]*10;
+    if (code === 0) html = es ? 'Cauce del río.' : 'River channel.';
+    else {
+      const q = code === 255 ? null : Q[code], ground = gc !== 255 ? Q[gc] : q, z0 = zeroAt(c);
+      const lv = (d) => lut(levelsOn(d))[a.ch[i]];
+      const parts = [];
+      if (ground != null) parts.push(`${es?'Suelo':'Ground'}: <b>${fmt(ground + z0, 1)} m</b> ${es?'sobre el nivel del mar':'above sea level'}`);
+      if (q == null) parts.push(es ? 'Ninguna crecida de los escenarios llega acá (más de 12 m en la escala local).' : 'No scenario floods it (needs more than 12 m on the local gauge scale).');
+      else {
+        parts.push(`${es?'Se inunda cuando el río acá marca':'Floods when the river here reads'} <b>${fmt(q)} m</b> ${es?'(escala local; agua a':'(local gauge scale; water at'} ${fmt(q + z0, 1)} m ${es?'s.n.m.)':'above sea level)'}`);
+        const s = lv(day);
+        parts.push(q <= s ? `<b style="color:#1d4ed8">${es?'Bajo agua':'Under water'}</b> ${es?'el':'on'} ${dfmt(dateOf(day),{day:'numeric',month:'short'})}: ${es?'unos':'about'} ${fmt(s - q, 1)} m ${es?'de agua':'deep'}`
+                          : `${es?'Seco el':'Dry on'} ${dfmt(dateOf(day),{day:'numeric',month:'short'})}: ${fmt(q - s, 1)} m ${es?'de margen':'to spare'}`);
+        if (gc !== 255 && gc < code && Q[gc] <= s && q > s) parts.push(es ? 'Está más bajo que el río pero separado por terreno más alto.' : 'It is lower than the river but walled off by higher ground.');
+        let first = -1; for (let d=0; d<F.days; d++) if (q <= lv(d)) { first = d; break; }
+        const asu = F.gauges.find(g => g.id === 'asuncion');
+        parts.push(first < 0 ? (es ? 'En este escenario no se inunda antes del 31 de agosto.' : 'Not flooded before 31 Aug in this scenario.')
+          : first === 0 ? (es ? 'Ya está bajo agua hoy.' : 'Already under water today.')
+          : `${es?'En este escenario se inunda desde el':'In this scenario it floods from'} <b>${dfmt(dateOf(first),{day:'numeric',month:'short'})}</b>${asu ? `, ${es?'con Asunción en':'with Asunción at'} ${fmt(asu.sc[scen][band][first])} m` : ''}.`);
+      }
+      if (a.pond[i]) parts.push(es ? 'Bajo sin salida: acá se junta la lluvia.' : 'A hollow with no outlet: rain collects here.');
+      html = parts.join('<br>');
+    }
+  }
+  popup.setLatLng(e.latlng).setContent(`<div style="font:14px/1.45 Inter,system-ui,sans-serif">${html}<div style="color:#667;font-size:12px;margin-top:4px">${es?'Terreno de 30 m: orientativo, no oficial.':'30 m terrain: a guide, not official.'}</div></div>`).openOn(map);
+});
+
+// ---------- language ----------
+function applyLang(){
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-t]').forEach(el => { const v = T[lang][el.dataset.t]; if (typeof v === 'string') el.textContent = v; });
+  $('langBtn').textContent = lang === 'en' ? 'ES' : 'EN';
+  if (!F) return;
+  $('sub').textContent = t('sub')(dfmt(new Date(F.run_date+'T12:00:00'), {day:'numeric', month:'long'}));
+  const sv = $('scen'); sv.innerHTML = F.scenarios.map(s => `<option value="${esc(s.id)}">${esc(T[lang].scen[s.id] || s.name)}${s.id==='ALL'?'':` (${Math.round(s.weight*100)}%)`}</option>`).join(''); sv.value = scen;
+  const gt = $('goto'); const opts = [...F.gauges.map(g => [g.name, g.lat, g.lon, 12])];
+  gt.innerHTML = `<option value="">${t('goto')}</option>` + opts.map((o,i) => `<option value="${i}">${esc(o[0])}</option>`).join('') + `<option value="all">${lang==='es'?'Todo el río':'Whole river'}</option>`;
+  gt._opts = opts;
+  buildTicks(); updateLabels();
+}
+
+// ---------- events ----------
+$('langBtn').onclick = () => { lang = lang === 'en' ? 'es' : 'en'; try { localStorage.setItem('rpLang', lang); } catch(e){} applyLang(); if ($('sheet').style.display==='block') closeSheet(); };
+$('scen').onchange = e => { scen = e.target.value; redraw(); };
+$('band').onclick = e => { const b = e.target.closest('button'); if (!b) return; band = b.dataset.b;
+  document.querySelectorAll('#band button').forEach(x => x.setAttribute('aria-pressed', x === b)); redraw(); };
+$('slider').oninput = e => { day = +e.target.value; if (playing) setPlay(false); redraw(); };
+$('play').onclick = () => setPlay(!playing);
+$('speed').onclick = () => { speed = speed === 1 ? 3 : speed === 3 ? 7 : 1; $('speed').textContent = speed + '×'; if (playing) setPlay(true); };
+$('pondBox').onchange = e => { showPond = e.target.checked; redraw(); };
+$('baseSeg').onclick = e => { const b = e.target.closest('button'); if (!b || !sat) return;
+  document.querySelectorAll('#baseSeg button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  if (b.dataset.k === 'b') sat.addTo(map); else map.removeLayer(sat); flood.bringToFront(); };
+$('today').onclick = () => { setPlay(false); day = 0; redraw(); };
+$('aboutBtn').onclick = () => openAbout();
+$('close').onclick = closeSheet;
+$('goto').onchange = e => { const v = e.target.value; if (v === 'all') map.fitBounds([[-27.3,-58.9],[-20.1,-57.0]]); else if (v !== '') { const o = e.target._opts[+v]; map.setView([o[1], o[2]], o[3]); } e.target.value = ''; };
+addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+  if (e.key === ' ') { e.preventDefault(); setPlay(!playing); } else if (e.key === 'ArrowRight') { day = Math.min(F.days-1, day+1); redraw(); } else if (e.key === 'ArrowLeft') { day = Math.max(0, day-1); redraw(); } else if (e.key === 'Escape') closeSheet(); });
+
+applyLang();
+let flood, sat;
+Promise.all(['forecast.json', 'tiles.json', 'places.json'].map(u => fetch(u).then(r => r.json()))).then(([f, idx, pl]) => {
+  F = f; IDX = idx; PLACES = pl;
+  $('slider').max = F.days - 1;
+  applyLang(); buildColors();
+  new Base({kind:'t', keepBuffer:1, updateWhenZooming:false}).on('tileunload', freeCanvas).addTo(map);
+  sat = new Base({kind:'b', keepBuffer:1, updateWhenZooming:false}).on('tileunload', freeCanvas);
+  flood = new Flood({keepBuffer:1, updateWhenZooming:false}).on('tileunload', freeCanvas).addTo(map);
+  addPlaces(); addMarkers(); updateMarkers(); updateLabels();
+}).catch(e => { $('sub').textContent = 'Could not load the data: ' + e.message; });
+}
+</script>
+</body>
+</html>

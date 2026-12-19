@@ -1,0 +1,29 @@
+# node
+node_modules/
+.expo/
+dist/
+web-build/
+*.tsbuildinfo
+.DS_Store
+
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+pipeline/out/
+pipeline/.cache/
+
+# secrets and local config
+.env
+.env.*
+!.env.example
+supabase/.temp/
+supabase/.branches/
+
+# large build products (tiles live on R2, not in git)
+tiles/build/
+*.pmtiles
+
+# local db used by tests
+.pgdata/

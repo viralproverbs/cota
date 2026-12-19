@@ -1,0 +1,21 @@
+{
+  "name": "cota",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Cota: Paraguay River flood forecast, history and safe-routing app (cota.com.py)",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "app": "npm run start -w app",
+    "web": "npm run web -w app",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "test:py": ".venv/bin/python -m pytest pipeline -q"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
