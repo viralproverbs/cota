@@ -43,6 +43,20 @@ def _by_season_day(s: pd.Series, season: int) -> list[float | None]:
     return _clean(s.reindex(idx).values)
 
 
+def _event_for_season(events: dict, season: int) -> dict:
+    """The flood whose peak falls inside the season: usually the event of that year, but the 2015 flood peaked on
+    31 Dec 2015, which is the 2016 season (Sep 2015 to Aug 2016)."""
+    start, end = _season_start(season), _season_start(season + 1)
+    for year in (season, season - 1):
+        e = events.get(year)
+        if not e or not e.get("peak_date"):
+            continue
+        d = pd.Timestamp(e["peak_date"] if len(e["peak_date"]) == 10 else e["peak_date"] + "-15")
+        if start <= d < end:
+            return e
+    return {}
+
+
 def build_seasons(D: pd.DataFrame, hist_long: pd.DataFrame, fc: dict, run_date: str, gauge: str = "asuncion") -> dict:
     events = {e["year"]: e for e in json.load(open(DATA_DIR / "events.json", encoding="utf-8"))}
     h = hist_long[hist_long.station == gauge].set_index("date")["level"].sort_index()
@@ -52,7 +66,7 @@ def build_seasons(D: pd.DataFrame, hist_long: pd.DataFrame, fc: dict, run_date: 
         v = _by_season_day(h, season)
         if sum(x is not None for x in v) < 30:
             continue
-        e = events.get(season, {})
+        e = _event_for_season(events, season)
         past.append(dict(season=season, peak_m=e.get("peak_m"), peak_date=e.get("peak_date"), minor=bool(e.get("minor")),
                          method="readings", v=v))
 

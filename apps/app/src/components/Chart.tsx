@@ -4,7 +4,7 @@
  * indexed by position (day), with null for missing days, which breaks the line instead of bridging it.
  */
 import React, { useState } from "react";
-import { View, type LayoutChangeEvent } from "react-native";
+import { Text, View, type LayoutChangeEvent } from "react-native";
 import Svg, { Line, Path, Rect, Text as SvgText } from "react-native-svg";
 import { colors } from "@/lib/theme";
 
@@ -52,7 +52,7 @@ export interface ChartProps {
   accessibilityLabel: string;
 }
 
-const PAD = { top: 10, right: 12, bottom: 24, left: 38 };
+const PAD = { top: 14, right: 12, bottom: 28, left: 38 };
 
 function finite(vs: Values): number[] {
   return vs.filter((v): v is number => v != null && isFinite(v));
@@ -61,7 +61,7 @@ function finite(vs: Values): number[] {
 function nice(step: number): number {
   const p = Math.pow(10, Math.floor(Math.log10(step)));
   const f = step / p;
-  return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p;
+  return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p;
 }
 
 export function Chart(p: ChartProps) {
@@ -98,7 +98,7 @@ export function Chart(p: ChartProps) {
 
   const step = nice((hi - lo) / 4);
   const yTicks: number[] = [];
-  for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) yTicks.push(Number(v.toFixed(6)));
+  for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) if (p.unit == null || (v - lo) / (hi - lo) < 0.94) yTicks.push(Number(v.toFixed(6)));
 
   const linePath = (vs: Values, from = 0) => {
     let d = "";
@@ -143,7 +143,7 @@ export function Chart(p: ChartProps) {
         {p.xTicks.map((tk) => (
           <React.Fragment key={`x${tk.i}`}>
             <Line x1={x(tk.i)} x2={x(tk.i)} y1={PAD.top + plotH} y2={PAD.top + plotH + 4} stroke={colors.muted} strokeWidth={0.5} />
-            <SvgText x={x(tk.i)} y={PAD.top + plotH + 15} fontSize={10} fill={colors.muted} textAnchor="middle">
+            <SvgText x={x(tk.i)} y={PAD.top + plotH + 16} fontSize={10} fill={colors.muted} textAnchor="middle">
               {tk.label}
             </SvgText>
           </React.Fragment>
@@ -200,7 +200,6 @@ export function Legend({ items }: { items: { color: string; label: string; dash?
   );
 }
 
-import { Text } from "react-native";
 function LegendText({ children }: { children: React.ReactNode }) {
   return <Text style={{ fontSize: 12, color: colors.muted }}>{children}</Text>;
 }

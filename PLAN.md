@@ -252,6 +252,32 @@ Not done in Milestone 1 and why:
 - **Secrets never pass through chat or this Mac.** Production secrets live only in GitHub Actions secrets; the seeder also accepts `supabase/.env` for a local database. The app reads `EXPO_PUBLIC_SUPABASE_URL` / `EXPO_PUBLIC_SUPABASE_KEY` from `apps/app/.env`; only the publishable key ever reaches the app bundle. Migrations are recorded in `schema_migrations`, so the seed workflow can be re-run safely.
 - **Lint**: `expo lint` is not configured yet; type-check and tests run. Added to Milestone 2's first step.
 
+### Milestone 2, 19 Dec 2026 (branch `m1-foundation`)
+
+Built and verified:
+
+- **Lint**: `expo lint` configured (eslint-config-expo, flat config). Its four findings fixed, including a data hook that set state inside its effect.
+- **Pipeline**: two new outputs. `readings/6m.json` (183 days per station, the same daily frame the models use, gaps up to 4 days filled and the file says so) and `history/asuncion_seasons.json` (Asunción by day of the flood season from 1 September: the 1983, 1992, 1998, 2014, 2016, 2018 and 2019 floods with daily readings, the current season's observations and the ALL-scenario band). Each season is matched to the flood whose peak falls inside it, so the 31 Dec 2015 peak belongs to the 2016 season. 11 pipeline tests (two new), regression untouched.
+- **Chart component** (`apps/app/src/components/Chart.tsx`): pure SVG via react-native-svg, lines with gaps, shaded bands, reference lines, today marker, month ticks. Same code on web and native, light on old phones.
+- **Río tab**: Asunción card (today, 24 h change with trend, likely crest with 10–90 range and date, chance above record, no-rain crest, back below 7.5 m), six-month chart with the forecast band and the 1983 record line; the 11 mapped gauges upstream to downstream with today, 24 h change, crest and record (red when above a long record); Ladário, Porto Murtinho and Paso de Patria as upstream rows without forecast; drivers (El Niño, Pantanal with Ladário level and 14-day trend); the DMH bulletin values per station with issue date and source; data note and model run.
+- **Gauge detail** (`/river/<id>`): today, 24 h change, record with date, short-record note; scenario chips (ALL, A–D with weights) switching the band, median, crest and record odds; the full 257-day chart; how it is computed (model, or follows Asunción by level or by change with the lag, tested error at 30 and 90 days); gauge zero and source; DMH bulletin values; for Asunción the five scenarios (crest with range and date, chance above 9.01 and 8.50 m, back below 7.5 m with its 10–90 range, days above 7.5 m) and the 1–14 day routed table with its tested error.
+- **Historia tab**: "Esta crecida frente a las anteriores" chart (this season's observed line and forecast band against the past floods, chips per year, record line, today marker, peaks in the legend); the floods list with the ongoing 2026 row saying "en curso" and 2018 marked minor; the 40-year-cycle answer; the official track record with one plain sentence on top ("1 de 5 pronósticos oficiales quedaron a menos de 30 cm del nivel real") and the list.
+- Built with two parallel agents (River, History) on disjoint files after the shared groundwork (types, strings, chart, routes) was in place.
+- Screenshots: `docs/screenshots/m2/`.
+
+Decisions made while building (additions to section 6):
+
+25. **Charts are hand-drawn SVG**, not a chart library: one dependency (react-native-svg), identical on web and native, and the data budget stays small.
+26. **The season comparison lives in one file per gauge** (`history/<gauge>_seasons.json`), Asunción first; other gauges can follow in Milestone 4 with the replay work.
+27. **24 h change is computed in the app** from the six-month series (last two readings), so it is always consistent with the chart; `stations.json` keeps the pipeline's own value for the upstream stations.
+28. **Rosario's record is today's level** (8.40 m on 18 Dec 2026, from the seed's gauge table), so it never turns red: equal is not above. A later run that rises will. Worth a check of the pre-2026 Rosario record in `gauges.json`.
+
+Found, to fix later:
+
+- **English text inside the Spanish data files.** Driver notes, the dataset `meta` texts and the El Niño / Pantanal class words (`very_strong`, `low`) come from `pipeline/inputs/drivers.json`, which is written in English. Milestone 5 (input automation and admin form) makes the inputs bilingual and maps classes to labels.
+- **The 14-day routed range is wide** (7.46–11.00 m on 1 Jan at 14 days) and shown as is. That is what the seed's routing test errors say; the table is honest about it. Milestone 5 scoring will show whether it narrows.
+- **Guaraní**: 5 more strings added unreviewed (gauges, rising, falling, steady, forecast). Still waiting on a reviewer (question 8).
+
 ## 9. Risks I want you to know about now
 
 - **FABDEM at 30 m in dense city blocks and behind dikes** is the biggest accuracy risk, as the brief says. The 1 m bañados survey request (section 5 of the brief) is drafted in Milestone 4 so it has time to be answered.
