@@ -131,7 +131,7 @@ const SHELL = JSON.parse(readFileSync(join(dist, "sw.js"), "utf8").match(/const 
 ok(shell.m.size === SHELL.length, `precached ${shell.m.size} of ${SHELL.length} shell files`);
 ok(SHELL.includes("/index.html") && SHELL.includes("/river.html") && SHELL.includes("/river/[id].html"), "html routes in the shell");
 ok(SHELL.some((p) => /\/_expo\/static\/js\/web\/entry-.*\.js$/.test(p)), "entry bundle in the shell");
-ok(SHELL.some((p) => /Ionicons.*\.ttf$/.test(p)), "icon font in the shell");
+ok(!SHELL.some((p) => /Ionicons.*\.ttf$/.test(p)), "no icon font in the shell (inline SVG icons)");
 ok(SHELL.includes("/vendor/maplibre/maplibre-gl-worker.mjs"), "maplibre worker in the shell");
 ok(!SHELL.some((p) => p.startsWith("/data/") || p.startsWith("/tiles/") || p.startsWith("/(")), "no data, tiles or duplicate group pages precached");
 
