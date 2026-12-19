@@ -197,8 +197,8 @@ Order as in the brief. Each ends with: app runs on web (and native from Mileston
 
 Cost, accounts and legal first; nothing in Milestone 1 needs money except possibly the database.
 
-1. **Supabase project.** Create a new project "Cota" (recommended; region São Paulo). Your org already has two projects, so a third is usually a paid tier. Pay, or reuse the "IDPA Paraguay" project with a separate schema (cheaper, messier)?
-2. **Repository.** The code lives in `~/COTA` on this Mac (done). Still open: the GitHub repo (which account, public or private?). Public repos get free Actions minutes and match the transparency goal; private is fine for the first weeks. Cloudflare Pages deploys from that repo.
+1. **Supabase project.** Done by you on 18 Dec 2026: `irymayfhtnmjeanczuil` (https://irymayfhtnmjeanczuil.supabase.co). It is not visible to the Supabase connector in my session, so schema and seed run from this Mac: put the session-pooler connection string in `supabase/.env` (see `supabase/.env.example`) and the publishable key in `apps/app/.env`. Still to do: apply `0001_init.sql`, run `seed.py --run-dir pipeline/out`, check with `check_seed.sql`.
+2. **Repository.** Done: public repo `viralproverbs/cota` on GitHub, default branch `main`, work on `m1-foundation`. CI runs there on every push.
 3. **Domain.** `cota.com.py` is open to anyone, approved automatically, and registered through the form on nic.py; a yearly fee applies and only you can register it. Nothing needs it before Milestone 9, but registering early protects the name.
 4. **Routing server.** A VPS for Valhalla (about USD 6–15 a month) is needed from Milestone 7. OK in principle?
 5. **Store accounts.** Apple Developer (USD 99 a year) and Google Play (USD 25 once) for Milestone 9.
@@ -242,11 +242,14 @@ Decisions made while building (additions to section 6):
 21. **Ongoing event's peak** is filled at run time from the latest Asunción reading, as the seed did, and flagged `ongoing` so the history screen says "en curso" rather than a number that looks final.
 22. **Pinned versions:** numpy 1.24.4, pandas 2.0.3 (the seed's environment; the regression test depends on them), pytest < 9 (pytest 9 crashes on Python 3.10 here).
 23. **Device language decides the default** (es / gn / en), falling back to Spanish; the user's choice is remembered.
+24. **Public repo under `viralproverbs/cota`**, approved by you 18 Dec. `main` was created from the first milestone's commits so Cloudflare Pages and CI have a default branch; milestones land as branches merged into `main`.
 
 Not done in Milestone 1 and why:
 
-- **Staging deploy to Cloudflare Pages** and the **Supabase project**: both need your account decisions (questions 1 and 2) and I do not create accounts or spend without asking. Everything is ready: the Pages build is `npm ci && npm run export:web`, output `apps/app/dist`; the database is one `seed.py --run-dir` away once a project exists.
-- **Push to GitHub**: not done, same reason (question 2). Local commits on `m1-foundation`, nothing pushed.
+- **Staging deploy to Cloudflare Pages**: needs your Cloudflare account. The Pages build is `npm ci && npm run export:web`, output `apps/app/dist`.
+- **Supabase project**: created by you on 18 Dec (question 1). Schema and seed not yet applied: waiting for the connection string in `supabase/.env`.
+- **Push to GitHub**: done 18 Dec, public repo `viralproverbs/cota` (decision 24).
+- **Secrets never pass through chat.** The seeder reads `DATABASE_URL` from `supabase/.env` (gitignored); the app reads `EXPO_PUBLIC_SUPABASE_URL` / `EXPO_PUBLIC_SUPABASE_KEY` from `apps/app/.env`. Only the publishable key ever reaches the app bundle.
 - **Lint**: `expo lint` is not configured yet; type-check and tests run. Added to Milestone 2's first step.
 
 ## 9. Risks I want you to know about now
