@@ -278,6 +278,22 @@ Found, to fix later:
 - **The 14-day routed range is wide** (7.46–11.00 m on 1 Jan at 14 days) and shown as is. That is what the seed's routing test errors say; the table is honest about it. Milestone 5 scoring will show whether it narrows.
 - **Guaraní**: 5 more strings added unreviewed (gauges, rising, falling, steady, forecast). Still waiting on a reviewer (question 8).
 
+### Milestones 3 to 9, started 19 Dec 2026 (branch `m1-foundation`)
+
+Your instruction on 19 Dec: build every remaining milestone without stopping for review, with parallel agents, and review at the end. The brief's hard rules still apply: no accounts, no money, no domain, no store, no public deploy without your word. Everything that needs one of those is built to the switch and listed in `docs/launch-checklist.md`.
+
+How the work is organised: shared contracts first (`apps/app/src/map/types.ts`, data types, i18n keys), then agents on disjoint files: Tiles, Overlay, Map screen, Replays, Marks research, DMH scraper; then integration, then the next wave (places, reports, get-around, offline, launch kit).
+
+Decisions made while building (additions to section 6):
+
+29. **Basemap: OpenFreeMap for now, Protomaps on R2 later.** OpenFreeMap serves keyless OSM vector tiles with no account; the Protomaps extract on R2 (section 2.4) needs the Cloudflare account and is a one-line style change when it exists. Hillshade and contours wait for that too; the flood overlay carries the terrain story meanwhile.
+30. **Flood data tiles are committed** (`apps/app/public/tiles/flood`, 2,764 PNGs, 30 MB, z7–z12) rather than built on every deploy: they only change when the terrain layers are rebuilt, and a deploy must never ship a map without them. `cota-tiles` rebuilds them in 2.5 minutes with five tests against the GeoTIFFs.
+31. **Live data path without R2:** the scheduled run publishes to the repo's `data` branch; the app reads `raw.githubusercontent.com/viralproverbs/cota/data` first and its bundled copy second (5-minute GitHub cache, CORS open). R2 replaces the first URL when the account exists.
+32. **Forecast run cadence:** 12:30, 15:30, 18:30 and 21:30 UTC (09:30 to 18:30 Asunción), one DMH page read per run, mirror fallback per station, loud failure e-mail when the fetch fails while still publishing a run from stored readings (question 10, chosen as proposed).
+33. **Alert rules** (`apps/app/src/lib/places.ts`, mirrored in `send-alerts`): flooded = under water today; warning = median outcome floods the place within 14 days or margin under 0.3 m; watch = 90 % outcome within 30 days or median within the horizon. Push only on escalation; de-escalation is silent.
+34. **Reports expire by type** (street 12 h, need-help 6 h, sewage and power lines 24 h, closed road 48 h, bridge and shelter 72 h), confidence = reporter trust + confirmations − clears with decay; photos quarantined until a moderator approves; one vote per device; rate limits 5 reports an hour and 20 a day per device.
+35. **Pre-1983 floods:** the "Villa Hayes stone" is El Peñón, with carved marks of 1833 and 1858, not 1905; 1905 at 8.80 m is the June monthly maximum in the DMH table (8.57 is May, 9.93 is unsupported). Kept 8.80; `pipeline/data/marks.json` and `docs/research/flood-marks.md` hold the sources and a survey method; the History screen will show marks as "sin relevar" until one is surveyed.
+
 ## 9. Risks I want you to know about now
 
 - **FABDEM at 30 m in dense city blocks and behind dikes** is the biggest accuracy risk, as the brief says. The 1 m bañados survey request (section 5 of the brief) is drafted in Milestone 4 so it has time to be answered.
