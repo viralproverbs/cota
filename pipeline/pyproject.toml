@@ -20,9 +20,12 @@ dependencies = [
 [project.optional-dependencies]
 dev = ["pytest>=8,<9"]
 db = ["psycopg[binary]>=3.1"]
+tiles = ["rasterio>=1.3", "mercantile>=1.2", "pillow>=10"]
 
 [project.scripts]
 cota-run = "cota_pipeline.run_all:main"
+cota-fetch = "cota_pipeline.dmh:main"
+cota-tiles = "cota_pipeline.tiles:main"
 
 [tool.setuptools.packages.find]
 where = ["."]
@@ -30,3 +33,5 @@ include = ["cota_pipeline*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = ["network: talks to the live DMH page; skipped by default"]
+addopts = "-m 'not network'"

@@ -1,0 +1,19 @@
+{
+  "name": "Cota: la crecida del río Paraguay",
+  "short_name": "Cota",
+  "description": "Mapa de la crecida, nivel del río, pronóstico y qué hacer. No es un pronóstico oficial.",
+  "lang": "es-PY",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0b5d63",
+  "orientation": "portrait",
+  "categories": ["weather", "utilities", "navigation"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

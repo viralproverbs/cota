@@ -61,9 +61,13 @@ def fetch(history_dir: Path, status: dict) -> None:
         return
     try:
         rows = fetch_all(mirror_fallback=True)
-        rows = rows[rows["source"] == "dmh"] if "source" in rows else rows
-        n = append_history(rows, history_dir) if len(rows) else 0
-        status["fetch"] = {"ok": True, "rows": int(len(rows)), "new": int(n),
+        dmh_rows = rows[rows["source"] == "dmh"]
+        mirror_rows = rows[rows["source"] == "mirror"]
+        n = append_history(dmh_rows, history_dir) if len(dmh_rows) else 0
+        m = append_history(mirror_rows, history_dir.parent / "mirror") if len(mirror_rows) else 0
+        served = getattr(rows, "attrs", {}).get("served", {})
+        status["fetch"] = {"ok": True, "rows": int(len(rows)), "new_dmh": int(n), "new_mirror": int(m),
+                           "served": {k: str(v) for k, v in served.items()} if isinstance(served, dict) else {},
                            "stations": sorted(rows["station"].unique().tolist()) if len(rows) else []}
     except Exception as e:  # noqa: BLE001 - any failure here must not stop the run
         status["fetch"] = {"ok": False, "error": str(e)[:300]}
@@ -75,6 +79,8 @@ def assemble(history_dir: Path | None, extra: Path | None) -> pd.DataFrame:
         parts.append(load_history_dir(MIRROR_DIR, "mirror"))
     if history_dir and history_dir.exists() and any(history_dir.glob("*.json")):
         parts.append(load_history_dir(history_dir, "dmh"))
+    if history_dir and (history_dir.parent / "mirror").exists() and any((history_dir.parent / "mirror").glob("*.json")):
+        parts.append(load_history_dir(history_dir.parent / "mirror", "mirror"))
     parts.append(load_extra(extra))
     return pd.concat([p for p in parts if not p.empty], ignore_index=True)
 
