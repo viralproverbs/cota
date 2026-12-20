@@ -221,3 +221,51 @@ export interface ReplayIndexRow {
   minor: boolean;
   interpolated_gauges: number;
 }
+
+/**
+ * Satellite water (pipeline/cota_pipeline/satellite.py), published under latest/sat/.
+ * sat/index.json lists the scenes used and the 1° cells that have a water file; sat/water/<cell>.geojson holds the
+ * observed water polygons for that cell (simplified, WGS84, 5 decimals), so the map loads only what is on screen.
+ * Cell id = "<lat>S<lon>W" of the cell's south-west corner, e.g. "26S058W" covers lat -26..-25, lon -58..-57
+ * (Asunción), the same naming as the flood layers (q_26S058W.tif).
+ */
+export interface SatScene {
+  id: string; // STAC item id
+  platform: "sentinel-1" | "sentinel-2";
+  datetime: string; // ISO UTC acquisition time
+  cells: string[]; // 1° cells this scene contributed to
+  cloud_cover?: number; // Sentinel-2 only
+}
+export interface SatCell {
+  id: string; // "25S058W"
+  date: string; // acquisition date (Asunción) of the newest scene used in this cell
+  platform: "sentinel-1" | "sentinel-2";
+  water_km2: number; // observed water inside the mapped floodplain of this cell
+  file: string; // "water/25S058W.geojson"
+}
+export interface SatIndex {
+  generated: string; // ISO time the pipeline ran
+  window_days: number; // scenes searched this many days back
+  scenes: SatScene[];
+  cells: SatCell[];
+  method: { es: string; en: string }; // one sentence each, shown in the about sheet
+}
+/** sat/validation.json: the flood map at the gauge levels of the scene date, against what the satellite saw. */
+export interface SatReach {
+  area: string; // gauge id the reach is named after
+  name: string;
+  date: string; // scene date
+  platform: "sentinel-1" | "sentinel-2";
+  level_m: number | null; // gauge reading that day
+  seen_km2: number; // water seen in open floodplain
+  mapped_km2: number; // water the map draws there at that level
+  hit_rate: number; // share of seen water the map also draws (0-1)
+  false_alarm: number; // share of mapped water the satellite saw dry (0-1)
+  csi: number; // critical success index (0-1)
+  best_offset_m: number | null; // level shift that would maximise csi; a diagnostic, never applied automatically
+  confidence: "high" | "medium" | "low";
+}
+export interface SatValidation {
+  generated: string;
+  reaches: SatReach[];
+}

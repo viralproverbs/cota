@@ -1,4 +1,0 @@
-[console_scripts]
-cota-fetch = cota_pipeline.dmh:main
-cota-run = cota_pipeline.run_all:main
-cota-tiles = cota_pipeline.tiles:main

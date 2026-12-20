@@ -5,14 +5,25 @@
 # Cadence (UTC; Asunción is UTC-3): 12:30 every day, plus 15:30, 18:30 and 21:30. The DMH page updates
 # once a day in the morning, so the extra runs mostly pick up corrections and keep the forecast fresh in
 # flood season. Each run reads the page once.
+#
+# Satellite water (Copernicus Sentinel-1 radar, Sentinel-2 when clear) is refreshed on the 12:30 run and on
+# manual runs; the other runs carry the last satellite layer forward.
+#
+# The data branch is published as ONE commit per run (force-pushed), so it never grows with history; the
+# runs/ archive and our own DMH readings live in the tree and are carried forward by each run.
 name: Forecast run
 on:
   schedule:
-    - cron: "30 12,15,18,21 * * *"
+    - cron: "30 12 * * *"
+    - cron: "30 15,18,21 * * *"
   workflow_dispatch:
     inputs:
       no_fetch:
         description: "Skip the DMH fetch (run from stored readings only)"
+        type: boolean
+        default: false
+      no_sat:
+        description: "Skip the satellite water step"
         type: boolean
         default: false
 
@@ -39,7 +50,9 @@ jobs:
         with:
           python-version: "3.11"
           cache: pip
-      - run: pip install -e "pipeline[db]"
+      - run: pip install -e "pipeline[db,sat]"
+      - name: Keep the last satellite layer
+        run: if [ -d datarepo/latest/sat ]; then cp -R datarepo/latest/sat /tmp/sat-prev; fi
       - name: Run the pipeline
         id: run
         run: |
@@ -50,6 +63,17 @@ jobs:
           cat pipeline/out/status.json
           # exit code 2 = run ok, fetch failed: publish anyway, fail the job afterwards so you get the e-mail
           test $rc -eq 0 -o $rc -eq 2
+      - name: Satellite water (Sentinel-1 / Sentinel-2)
+        id: sat
+        if: ${{ (github.event_name == 'schedule' && github.event.schedule == '30 12 * * *') || (github.event_name == 'workflow_dispatch' && !inputs.no_sat) }}
+        continue-on-error: true
+        timeout-minutes: 15
+        run: cota-sat --flood-layers cota-seed/terrain/flood_layers --daily pipeline/out/stations_daily.csv --out datarepo/latest --days 10
+      - name: Carry the last satellite layer forward when there is no new one
+        run: |
+          if [ ! -f datarepo/latest/sat/index.json ] && [ -d /tmp/sat-prev ]; then
+            mkdir -p datarepo/latest && cp -R /tmp/sat-prev datarepo/latest/sat && echo "satellite layer carried forward"
+          fi
       - name: Score past runs against the readings so far
         run: |
           python -m cota_pipeline.scoring --runs datarepo/runs --daily pipeline/out/stations_daily.csv --out datarepo/latest/scores.json --rows pipeline/out/scores_rows.csv
@@ -59,9 +83,11 @@ jobs:
           cd datarepo
           git config user.name "cota-pipeline"
           git config user.email "pipeline@users.noreply.github.com"
+          # one commit, no history: the tree already holds everything worth keeping (latest/, runs/, readings/)
+          git checkout -q --orphan publish
           git add -A
-          git commit -q -m "Run $(python3 -c 'import json;print(json.load(open("latest/status.json"))["run_date"])') $(date -u +%H:%MZ)" || echo "nothing new"
-          git push origin HEAD:data
+          git commit -q -m "Run $(python3 -c 'import json;print(json.load(open("latest/status.json"))["run_date"])') $(date -u +%H:%MZ)"
+          git push -f origin HEAD:data
       - name: Load the run into the database
         if: ${{ env.HAS_DB == 'true' }}
         env:

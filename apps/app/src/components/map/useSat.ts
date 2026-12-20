@@ -15,13 +15,14 @@ export interface Bounds {
   north: number;
 }
 
-/** "25S058W" covers lat -25..-26 and lon -58..-57 (north-west corner naming, as the flood layers). */
+/** "26S058W" covers lat -26..-25 and lon -58..-57: the name is the cell's south-west corner, as in the flood
+ *  layers (q_26S058W.tif holds Asunción). Same rule as satellite.py `cell_bounds`. */
 export function cellBounds(id: string): Bounds | null {
   const m = /^(\d{1,2})S(\d{3})W$/.exec(id);
   if (!m) return null;
-  const north = -Number(m[1]);
+  const south = -Number(m[1]);
   const west = -Number(m[2]);
-  return { west, south: north - 1, east: west + 1, north };
+  return { west, south, east: west + 1, north: south + 1 };
 }
 
 export function intersects(a: Bounds, b: Bounds): boolean {

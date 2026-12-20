@@ -37,3 +37,4 @@ apps/app/public/data/
 # duplicate extraction of the seed zip
 seed_extract/
 apps/app/public/vendor/
+*.egg-info/
