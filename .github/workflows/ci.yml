@@ -52,7 +52,7 @@ jobs:
         with:
           python-version: "3.11"
           cache: pip
-      - run: pip install -e "pipeline[dev,db]"
+      - run: pip install -e "pipeline[dev,db,tiles,sat]"
       - run: python -m pytest pipeline -q
       - name: Produce the seed run for the database job
         run: cota-run --readings cota-seed/data/gauges/stations_daily.csv --inputs cota-seed/pipeline --out pipeline/out
