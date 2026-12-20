@@ -360,7 +360,7 @@ On "current topography": there is no newer open terrain model for Paraguay than 
 New open questions:
 
 13. **Terrain: request the 1 m lidar** of Asunción's bañados from the MOPC or the IDB? It would settle most of the Asunción disagreement.
-14. **Ground truth for the satellite disagreement:** can someone photograph five or six spots the map draws wet and the satellite sees dry (the card shows "El mapa y el satélite no coinciden acá"), around Chaco'i, Bañado Norte and Bañado Sur, this week while the river is high? That tells flooded vegetation from dry ground.
+14. **Ground truth for the satellite disagreement:** yes (you, 19 Dec). Field sheet with 6 disagreement spots and 2 controls: `docs/research/ground-truth/puntos-para-fotografiar.md` (best on 24 Dec, the next Sentinel-1 pass). Lead: the deepest disagreements north of the centre sit on the Costanera Norte fill, newer than the terrain model.
 15. **Correction policy:** once 14 is answered, may I apply a per-reach correction where the map is clearly too wet (Bahía Negra, Fuerte Olimpo, Rosario), with the original kept and the change shown in the app?
 
 ## 9. Risks I want you to know about now

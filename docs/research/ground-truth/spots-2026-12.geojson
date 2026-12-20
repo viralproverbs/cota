@@ -1,0 +1,232 @@
+{
+ "type": "FeatureCollection",
+ "properties": {
+  "asuncion_level_m": 7.7,
+  "levels_date": "2026-12-18",
+  "satellite": "Sentinel-1C, 19 Dec 2026 09:12 UTC"
+ },
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -57.65042,
+     -25.26375
+    ]
+   },
+   "properties": {
+    "kind": "disagree",
+    "place": "Nueva Asunción",
+    "place_km": 1.6,
+    "map_depth_m": 2.88,
+    "floods_at_asuncion_m": 4.82,
+    "ground_asl_m": 58.9,
+    "sat_water_m": 225,
+    "street": "(sin nombre)",
+    "street_m": 33,
+    "stand_lat": -25.26386,
+    "stand_lon": -57.65072,
+    "zone": "Chaco'i (orilla del Chaco)",
+    "n": 1,
+    "bearing": 68,
+    "bearing_name": "este",
+    "look_m": 33
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -57.67347,
+     -25.26375
+    ]
+   },
+   "properties": {
+    "kind": "disagree",
+    "place": "Itá Pytã Punta",
+    "place_km": 2.4,
+    "map_depth_m": 2.82,
+    "floods_at_asuncion_m": 4.88,
+    "ground_asl_m": 58.8,
+    "sat_water_m": 115,
+    "street": "(sin nombre)",
+    "street_m": 85,
+    "stand_lat": -25.26328,
+    "stand_lon": -57.67415,
+    "zone": "Chaco'i (orilla del Chaco)",
+    "n": 2,
+    "bearing": 127,
+    "bearing_name": "sureste",
+    "look_m": 86
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -57.59847,
+     -25.25403
+    ]
+   },
+   "properties": {
+    "kind": "disagree",
+    "place": "Tablada Nueva",
+    "place_km": 0.5,
+    "map_depth_m": 2.73,
+    "floods_at_asuncion_m": 4.97,
+    "ground_asl_m": 59.0,
+    "sat_water_m": 391,
+    "street": "(sin nombre)",
+    "street_m": 27,
+    "stand_lat": -25.25391,
+    "stand_lon": -57.59823,
+    "zone": "Bañado Norte / Costanera Norte",
+    "n": 3,
+    "bearing": 241,
+    "bearing_name": "suroeste",
+    "look_m": 28
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -57.60514,
+     -25.25292
+    ]
+   },
+   "properties": {
+    "kind": "disagree",
+    "place": "Tablada Nueva",
+    "place_km": 0.8,
+    "map_depth_m": 2.37,
+    "floods_at_asuncion_m": 5.33,
+    "ground_asl_m": 59.3,
+    "sat_water_m": 395,
+    "street": "Parque lineal Costanera Norte",
+    "street_m": 21,
+    "stand_lat": -25.25279,
+    "stand_lon": -57.6053,
+    "zone": "Bañado Norte / Costanera Norte",
+    "n": 4,
+    "bearing": 132,
+    "bearing_name": "sureste",
+    "look_m": 22
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -57.66264,
+     -25.31181
+    ]
+   },
+   "properties": {
+    "kind": "disagree",
+    "place": "Bañado Tacumbú",
+    "place_km": 0.5,
+    "map_depth_m": 2.52,
+    "floods_at_asuncion_m": 5.18,
+    "ground_asl_m": 59.2,
+    "sat_water_m": 292,
+    "street": "San Felipe y Santiago",
+    "street_m": 28,
+    "stand_lat": -25.31199,
+    "stand_lon": -57.66244,
+    "zone": "Bañado Sur / Tacumbú",
+    "n": 5,
+    "bearing": 315,
+    "bearing_name": "noroeste",
+    "look_m": 28
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -57.66653,
+     -25.31486
+    ]
+   },
+   "properties": {
+    "kind": "disagree",
+    "place": "Bañado Tacumbú",
+    "place_km": 0.6,
+    "map_depth_m": 2.28,
+    "floods_at_asuncion_m": 5.42,
+    "ground_asl_m": 59.5,
+    "sat_water_m": 376,
+    "street": "Los Sauces",
+    "street_m": 45,
+    "stand_lat": -25.31518,
+    "stand_lon": -57.66681,
+    "zone": "Bañado Sur / Tacumbú",
+    "n": 6,
+    "bearing": 38,
+    "bearing_name": "noreste",
+    "look_m": 45
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -57.68903,
+     -25.28986
+    ]
+   },
+   "properties": {
+    "kind": "control_wet",
+    "place": "Independiente",
+    "place_km": 0.4,
+    "map_depth_m": 3.06,
+    "floods_at_asuncion_m": 4.64,
+    "ground_asl_m": 58.7,
+    "sat_water_m": 0,
+    "street": "(sin nombre)",
+    "street_m": 21,
+    "stand_lat": -25.28979,
+    "stand_lon": -57.68922,
+    "n": 7,
+    "bearing": 112,
+    "bearing_name": "este",
+    "look_m": 21
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -57.64986,
+     -25.31375
+    ]
+   },
+   "properties": {
+    "kind": "control_dry",
+    "place": "Roberto Luis Pettit",
+    "place_km": 0.8,
+    "map_depth_m": -0.31,
+    "floods_at_asuncion_m": 8.01,
+    "ground_asl_m": 62.0,
+    "sat_water_m": 593,
+    "street": "(sin nombre)",
+    "street_m": 2,
+    "stand_lat": -25.31374,
+    "stand_lon": -57.64986,
+    "n": 8,
+    "bearing": 180,
+    "bearing_name": "sur",
+    "look_m": 1
+   }
+  }
+ ]
+}
