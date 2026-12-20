@@ -44,7 +44,10 @@ PIX_DEG = 1 / 3600
 KM_PER_DEG = 111.32
 N_BINS, BIN_KM = 128, 10
 CODE_RIVER, CODE_NEVER = 0, 255
-THRESH_MIN, THRESH_MAX, THRESH_DEFAULT = -23.0, -15.0, -18.0
+# Upper clamp -13 dB: on 19 Dec 2026 Otsu split the floodplain at -11 to -14 dB in every wet cell; -15 dB dropped
+# about a fifth of the open water at Villeta (sensitivity test in PLAN.md section 10). Lower than -13 is still
+# conservative for VV over open water.
+THRESH_MIN, THRESH_MAX, THRESH_DEFAULT = -23.0, -13.0, -18.0
 MIN_AREA_KM2 = 0.02
 SIMPLIFY_DEG = 0.0003
 REACH_HALF = 0.10
@@ -111,7 +114,7 @@ def otsu(values: np.ndarray, lo: float = -35.0, hi: float = 5.0, bins: int = 256
 
 
 def choose_threshold(db: np.ndarray) -> tuple[float, str]:
-    """Otsu on the floodplain backscatter, clamped to [-23, -15] dB; -18 dB when the histogram is not bimodal."""
+    """Otsu on the floodplain backscatter, clamped to [-23, -13] dB; -18 dB when the histogram is not bimodal."""
     t, sep = otsu(db)
     if not np.isfinite(t):
         return THRESH_DEFAULT, "default (too few pixels)"

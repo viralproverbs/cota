@@ -316,6 +316,53 @@ Not done, and why (all need you; details in `docs/launch-checklist.md`):
 - **Routing server** (Valhalla) and **Guaraní review**: money and a person.
 - **Known rough edges:** a React warning from the navigation stack on web in development only (`importantForAccessibility`); the Asunción scenario notes carry English driver text until the inputs form is used in Spanish; Rosario's record equals today's level in the seed table.
 
+### Satellite water and the first live check of the flood map, 19 Dec 2026
+
+You asked to pull the Copernicus data behind browser.dataspace.copernicus.eu to improve the flood map. The browser is a viewer; the same Sentinel-1 and Sentinel-2 data is open through STAC catalogues without an account, so Cota reads it from the Microsoft Planetary Computer mirror of Copernicus.
+
+Built:
+
+- `pipeline/cota_pipeline/satellite.py` (`cota-sat`, 12 tests): newest Sentinel-1 radar passes over the whole river (Sentinel-2 where radar is missing), water mapped on the flood layers' own 1-arc-second grid, simplified water outlines per 1° cell, and a per-reach comparison with the flood map at that day's gauge levels. Runs once a day in the forecast workflow (12:30 UTC run and manual runs, about 10 minutes); other runs carry the last layer forward.
+- Map: "Agua vista por satélite · 19 dic." toggle in the legend (light outline with a dark edge, loaded per cell in view, hidden in replays); the spot card says whether the satellite saw water at the tapped point and warns when map and satellite disagree; the about and spot cards use the live check instead of the seed's static table.
+- The data branch is now published as a single commit per run, so it does not grow by gigabytes a year.
+
+Decision 36: **radar water threshold.** Otsu per cell, clamped to −23…−13 dB. On 19 Dec the data split at −11 to −14 dB in every wet cell; clamping at −15 dB dropped about a fifth of the open water at Villeta.
+
+| Threshold | Asunción: seen / map km² | map extra | CSI | Villeta: seen / map km² | map extra | CSI |
+|---|---|---|---|---|---|---|
+| −15 dB | 19.0 / 38.1 | 52 % | 0.47 | 40.6 / 77.4 | 48 % | 0.51 |
+| −13 dB (adopted) | 22.9 / 38.1 | 43 % | 0.55 | 50.9 / 77.4 | 36 % | 0.63 |
+
+**Finding: the map draws more water than the satellites see.** Live check, 12 Dec (north) and 19 Dec (south), −13 dB:
+
+| Reach | Level | Seen km² | Map km² | Hit | Map extra | CSI | Confidence |
+|---|---|---|---|---|---|---|---|
+| Bahía Negra | 4.00 | 3.1 | 52.1 | 0.96 | 0.94 | 0.06 | low |
+| Fuerte Olimpo | 5.92 | 11.5 | 86.3 | 0.83 | 0.89 | 0.11 | low |
+| Isla Margarita | 6.09 | 17.2 | 16.7 | 0.57 | 0.41 | 0.41 | medium |
+| Vallemí | 6.42 | 28.2 | 30.2 | 0.71 | 0.34 | 0.52 | medium |
+| Concepción | 7.42 | 21.5 | 37.1 | 0.90 | 0.48 | 0.49 | medium |
+| Rosario | 8.40 | 19.1 | 59.6 | 0.74 | 0.76 | 0.22 | low |
+| Asunción | 7.70 | 22.9 | 38.1 | 0.94 | 0.43 | 0.55 | medium |
+| Villeta | 7.67 | 50.9 | 77.4 | 0.97 | 0.36 | 0.63 | high |
+| Alberdi | 8.25 | 53.2 | 80.2 | 0.97 | 0.36 | 0.63 | high |
+| Pilar | 7.75 | 54.3 | 66.0 | 0.66 | 0.46 | 0.42 | medium |
+| Humaitá | 7.10 | 84.0 | 76.3 | 0.61 | 0.32 | 0.47 | medium |
+
+- Where the satellite sees water, the map almost always has it too (hit 0.83–0.97 except Isla Margarita, Pilar and Humaitá). Radar does much better than the seed's Sentinel-2 at Pilar and Humaitá (seed: 0.41 and 0.03).
+- The map also draws water on a third to nine tenths more ground than the satellites see, mostly grassland (ESA WorldCover 72–95 %). An independent Sentinel-2 image of 13 Dec agrees with the radar at Asunción and Villeta.
+- The seed's own Sentinel-2 check of 16 Dec found far less over-drawing at Asunción (map 10.4 km² against 8.6 seen). The two checks use different open-ground masks; I have not reconciled them, so the size of the over-drawing is uncertain, its direction is not.
+- Possible causes, not settled: flooded grass and floating vegetation (camalotes) that both satellites read as dry; terrain errors in flat grassland (FABDEM is 30 m, built from 2011–2015 radar); embankments and defences the map ignores; Rosario's gauge record problem (decision 28).
+- **Nothing in the flood map was changed.** The check stores a "best offset" per reach (the level shift that would agree best, −1 m in seven reaches) as a diagnostic only. Correcting the map from satellite data is a safety decision: over-drawing errs on the side of warning people, under-drawing would not.
+
+On "current topography": there is no newer open terrain model for Paraguay than the one Cota uses. FABDEM is Copernicus GLO-30 (TanDEM-X radar, 2011–2015) with trees and buildings removed, which is what flood mapping needs. The two ways to do better are ICESat-2 laser heights (open, 2018 to now, along tracks) to measure FABDEM's error in the bañados, and the 1 m lidar survey of Asunción's bañados held by the MOPC and the IDB (question 13).
+
+New open questions:
+
+13. **Terrain: request the 1 m lidar** of Asunción's bañados from the MOPC or the IDB? It would settle most of the Asunción disagreement.
+14. **Ground truth for the satellite disagreement:** can someone photograph five or six spots the map draws wet and the satellite sees dry (the card shows "El mapa y el satélite no coinciden acá"), around Chaco'i, Bañado Norte and Bañado Sur, this week while the river is high? That tells flooded vegetation from dry ground.
+15. **Correction policy:** once 14 is answered, may I apply a per-reach correction where the map is clearly too wet (Bahía Negra, Fuerte Olimpo, Rosario), with the original kept and the change shown in the app?
+
 ## 9. Risks I want you to know about now
 
 - **FABDEM at 30 m in dense city blocks and behind dikes** is the biggest accuracy risk, as the brief says. The 1 m bañados survey request (section 5 of the brief) is drafted in Milestone 4 so it has time to be answered.
