@@ -1,0 +1,112 @@
+[
+ {
+  "gauge": "bahia-negra",
+  "date": "2026-07-09",
+  "level": 4.24,
+  "hit_rate": 0.993,
+  "seen_wet": 0.045,
+  "csi": 0.045,
+  "km2_sat": 2.6,
+  "km2_map": 58.6
+ },
+ {
+  "gauge": "fuerte-olimpo",
+  "date": "2026-07-14",
+  "level": 4.22,
+  "hit_rate": 0.996,
+  "seen_wet": 0.043,
+  "csi": 0.043,
+  "km2_sat": 0.2,
+  "km2_map": 5.3
+ },
+ {
+  "gauge": "isla-margarita",
+  "date": "2026-07-14",
+  "level": 3.3,
+  "hit_rate": 0.835,
+  "seen_wet": 0.465,
+  "csi": 0.425,
+  "km2_sat": 1.1,
+  "km2_map": 1.9
+ },
+ {
+  "gauge": "vallemi",
+  "date": "2026-07-14",
+  "level": 3.12,
+  "hit_rate": 0.0,
+  "seen_wet": 0.0,
+  "csi": 0.0,
+  "km2_sat": 0.0,
+  "km2_map": 0.2
+ },
+ {
+  "gauge": "concepcion",
+  "date": "2026-12-13",
+  "level": 7.54,
+  "hit_rate": 0.961,
+  "seen_wet": 0.914,
+  "csi": 0.882,
+  "km2_sat": 1.9,
+  "km2_map": 2.0
+ },
+ {
+  "gauge": "rosario",
+  "date": "2026-12-13",
+  "level": 7.34,
+  "hit_rate": 0.689,
+  "seen_wet": 0.615,
+  "csi": 0.481,
+  "km2_sat": 22.6,
+  "km2_map": 25.3
+ },
+ {
+  "gauge": "asuncion",
+  "date": "2026-12-16",
+  "level": 7.3,
+  "hit_rate": 0.979,
+  "seen_wet": 0.81,
+  "csi": 0.797,
+  "km2_sat": 8.6,
+  "km2_map": 10.4
+ },
+ {
+  "gauge": "villeta",
+  "date": "2026-12-16",
+  "level": 7.32,
+  "hit_rate": 0.989,
+  "seen_wet": 0.736,
+  "csi": 0.729,
+  "km2_sat": 45.7,
+  "km2_map": 61.4
+ },
+ {
+  "gauge": "alberdi",
+  "date": "2026-12-16",
+  "level": 7.78,
+  "hit_rate": 0.954,
+  "seen_wet": 0.335,
+  "csi": 0.33,
+  "km2_sat": 8.4,
+  "km2_map": 24.0
+ },
+ {
+  "gauge": "pilar",
+  "date": "2026-12-16",
+  "level": 7.41,
+  "hit_rate": 0.407,
+  "seen_wet": 0.313,
+  "csi": 0.215,
+  "km2_sat": 48.2,
+  "km2_map": 62.8
+ },
+ {
+  "gauge": "humaita",
+  "date": "2026-12-16",
+  "level": 6.75,
+  "hit_rate": 0.03,
+  "seen_wet": 0.09,
+  "csi": 0.023,
+  "km2_sat": 11.7,
+  "km2_map": 3.8
+ }
+]

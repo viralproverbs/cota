@@ -1,0 +1,208 @@
+{
+ "generated": "2026-12-25T19:03:01Z",
+ "window_days": 10,
+ "scenes": [
+  {
+   "id": "S1C_IW_GRDH_1SDV_20261224T092050_20261224T092115_010914_015DCD_rtc",
+   "platform": "sentinel-1",
+   "datetime": "2026-12-24T09:21:02Z",
+   "cells": [
+    "28S059W"
+   ]
+  },
+  {
+   "id": "S1C_IW_GRDH_1SDV_20261224T092025_20261224T092050_010914_015DCD_rtc",
+   "platform": "sentinel-1",
+   "datetime": "2026-12-24T09:20:37Z",
+   "cells": [
+    "27S058W",
+    "27S059W",
+    "28S059W"
+   ]
+  },
+  {
+   "id": "S1C_IW_GRDH_1SDV_20261224T092000_20261224T092025_010914_015DCD_rtc",
+   "platform": "sentinel-1",
+   "datetime": "2026-12-24T09:20:12Z",
+   "cells": [
+    "25S058W",
+    "26S058W",
+    "26S059W",
+    "27S058W",
+    "27S059W"
+   ]
+  },
+  {
+   "id": "S1C_IW_GRDH_1SDV_20261224T091935_20261224T092000_010914_015DCD_rtc",
+   "platform": "sentinel-1",
+   "datetime": "2026-12-24T09:19:47Z",
+   "cells": [
+    "24S058W",
+    "25S058W"
+   ]
+  },
+  {
+   "id": "S1C_IW_GRDH_1SDV_20261224T091910_20261224T091935_010914_015DCD_rtc",
+   "platform": "sentinel-1",
+   "datetime": "2026-12-24T09:19:22Z",
+   "cells": [
+    "22S058W",
+    "22S059W",
+    "23S058W",
+    "23S059W",
+    "24S058W"
+   ]
+  },
+  {
+   "id": "S1C_IW_GRDH_1SDV_20261224T091840_20261224T091910_010914_015DCD_rtc",
+   "platform": "sentinel-1",
+   "datetime": "2026-12-24T09:18:55Z",
+   "cells": [
+    "21S058W",
+    "21S059W",
+    "22S058W",
+    "22S059W"
+   ]
+  },
+  {
+   "id": "S1C_IW_GRDH_1SDV_20261219T091225_20261219T091250_010841_015B49_rtc",
+   "platform": "sentinel-1",
+   "datetime": "2026-12-19T09:12:37Z",
+   "cells": [
+    "27S058W",
+    "28S057W",
+    "28S058W",
+    "28S059W"
+   ]
+  },
+  {
+   "id": "S1C_IW_GRDH_1SDV_20261219T091200_20261219T091225_010841_015B49_rtc",
+   "platform": "sentinel-1",
+   "datetime": "2026-12-19T09:12:12Z",
+   "cells": [
+    "26S058W",
+    "27S058W"
+   ]
+  },
+  {
+   "id": "S1C_IW_GRDH_1SDV_20261219T091135_20261219T091200_010841_015B49_rtc",
+   "platform": "sentinel-1",
+   "datetime": "2026-12-19T09:11:47Z",
+   "cells": [
+    "25S058W",
+    "26S058W"
+   ]
+  }
+ ],
+ "cells": [
+  {
+   "id": "21S058W",
+   "date": "2026-12-24",
+   "platform": "sentinel-1",
+   "water_km2": 15.96,
+   "file": "water/21S058W.geojson"
+  },
+  {
+   "id": "21S059W",
+   "date": "2026-12-24",
+   "platform": "sentinel-1",
+   "water_km2": 8.9,
+   "file": "water/21S059W.geojson"
+  },
+  {
+   "id": "22S058W",
+   "date": "2026-12-24",
+   "platform": "sentinel-1",
+   "water_km2": 189.24,
+   "file": "water/22S058W.geojson"
+  },
+  {
+   "id": "22S059W",
+   "date": "2026-12-24",
+   "platform": "sentinel-1",
+   "water_km2": 3.42,
+   "file": "water/22S059W.geojson"
+  },
+  {
+   "id": "23S058W",
+   "date": "2026-12-24",
+   "platform": "sentinel-1",
+   "water_km2": 280.44,
+   "file": "water/23S058W.geojson"
+  },
+  {
+   "id": "23S059W",
+   "date": "2026-12-24",
+   "platform": "sentinel-1",
+   "water_km2": 17.4,
+   "file": "water/23S059W.geojson"
+  },
+  {
+   "id": "24S058W",
+   "date": "2026-12-24",
+   "platform": "sentinel-1",
+   "water_km2": 702.56,
+   "file": "water/24S058W.geojson"
+  },
+  {
+   "id": "25S058W",
+   "date": "2026-12-24",
+   "platform": "sentinel-1",
+   "water_km2": 1112.18,
+   "file": "water/25S058W.geojson"
+  },
+  {
+   "id": "26S058W",
+   "date": "2026-12-24",
+   "platform": "sentinel-1",
+   "water_km2": 788.86,
+   "file": "water/26S058W.geojson"
+  },
+  {
+   "id": "26S059W",
+   "date": "2026-12-24",
+   "platform": "sentinel-1",
+   "water_km2": 0.03,
+   "file": "water/26S059W.geojson"
+  },
+  {
+   "id": "27S058W",
+   "date": "2026-12-24",
+   "platform": "sentinel-1",
+   "water_km2": 815.87,
+   "file": "water/27S058W.geojson"
+  },
+  {
+   "id": "27S059W",
+   "date": "2026-12-24",
+   "platform": "sentinel-1",
+   "water_km2": 909.04,
+   "file": "water/27S059W.geojson"
+  },
+  {
+   "id": "28S057W",
+   "date": "2026-12-19",
+   "platform": "sentinel-1",
+   "water_km2": 232.92,
+   "file": "water/28S057W.geojson"
+  },
+  {
+   "id": "28S058W",
+   "date": "2026-12-19",
+   "platform": "sentinel-1",
+   "water_km2": 578.34,
+   "file": "water/28S058W.geojson"
+  },
+  {
+   "id": "28S059W",
+   "date": "2026-12-24",
+   "platform": "sentinel-1",
+   "water_km2": 1063.57,
+   "file": "water/28S059W.geojson"
+  }
+ ],
+ "method": {
+  "es": "Agua detectada por el radar Sentinel-1 de Copernicus (ESA) el 2026-12-24; ve a través de las nubes; puede confundir campos inundados con pastos muy lisos.",
+  "en": "Water detected by the Copernicus Sentinel-1 radar (ESA) on 2026-12-24; it sees through clouds; it can mistake very smooth pasture for flooded fields."
+ }
+}
