@@ -1,0 +1,175 @@
+{
+ "run_date": "2026-12-20",
+ "asuncion": 8.26,
+ "median_crest": 9.436,
+ "crest_p10": 9.065,
+ "crest_p90": 9.957,
+ "p_record": 0.937,
+ "crest_date": "2027-01-09",
+ "below75_p50": "2027-04-18",
+ "no_rain": 9.36,
+ "drivers": {
+  "enso": "very_strong",
+  "pantanal": "low",
+  "summer_w": {
+   "dry_break": 0.3,
+   "wet": 0.5,
+   "extreme": 0.2
+  },
+  "autumn_w": {
+   "normal": 0.6,
+   "wet_decay": 0.4
+  },
+  "pantanal_w": {
+   "none": 0.6,
+   "partial": 0.32,
+   "recovery": 0.08
+  }
+ },
+ "gauges": [
+  {
+   "name": "Bahía Negra",
+   "today": 4.4,
+   "date": "2026-12-20",
+   "crest": 4.75,
+   "crest_range": [
+    4.4,
+    6.15
+   ],
+   "crest_date": "2027-01-20",
+   "record": 6.95
+  },
+  {
+   "name": "Fuerte Olimpo",
+   "today": 6.72,
+   "date": "2026-12-20",
+   "crest": 7.06,
+   "crest_range": [
+    6.73,
+    8.23
+   ],
+   "crest_date": "2027-01-10",
+   "record": 9.6
+  },
+  {
+   "name": "Isla Margarita",
+   "today": 7.32,
+   "date": "2026-12-20",
+   "crest": 7.46,
+   "crest_range": [
+    7.32,
+    8.68
+   ],
+   "crest_date": "2026-12-31",
+   "record": 7.7
+  },
+  {
+   "name": "Vallemí",
+   "today": 7.81,
+   "date": "2026-12-20",
+   "crest": 7.84,
+   "crest_range": [
+    7.81,
+    8.84
+   ],
+   "crest_date": "2026-12-27",
+   "record": 8.56
+  },
+  {
+   "name": "Concepción",
+   "today": 9.04,
+   "date": "2026-12-20",
+   "crest": 9.04,
+   "crest_range": [
+    9.04,
+    9.5
+   ],
+   "crest_date": "2026-12-20",
+   "record": 8.66
+  },
+  {
+   "name": "Rosario",
+   "today": 8.75,
+   "date": "2026-12-20",
+   "crest": 8.84,
+   "crest_range": [
+    8.75,
+    9.24
+   ],
+   "crest_date": "2026-12-26",
+   "record": 8.4
+  },
+  {
+   "name": "Asunción",
+   "today": 8.26,
+   "date": "2026-12-20",
+   "crest": 9.44,
+   "crest_range": [
+    9.06,
+    9.96
+   ],
+   "crest_date": "2027-01-09",
+   "record": 9.01
+  },
+  {
+   "name": "Itá Enramada",
+   "today": 8.47,
+   "date": "2026-12-20",
+   "crest": 9.7,
+   "crest_range": [
+    9.31,
+    10.22
+   ],
+   "crest_date": "2027-01-10",
+   "record": 8.0
+  },
+  {
+   "name": "Villeta",
+   "today": 8.15,
+   "date": "2026-12-20",
+   "crest": 9.06,
+   "crest_range": [
+    8.52,
+    9.85
+   ],
+   "crest_date": "2027-01-09",
+   "record": 8.94
+  },
+  {
+   "name": "Alberdi",
+   "today": 8.83,
+   "date": "2026-12-20",
+   "crest": 11.3,
+   "crest_range": [
+    10.73,
+    12.0
+   ],
+   "crest_date": "2027-01-15",
+   "record": 10.14
+  },
+  {
+   "name": "Pilar",
+   "today": 8.28,
+   "date": "2026-12-20",
+   "crest": 10.17,
+   "crest_range": [
+    9.46,
+    10.93
+   ],
+   "crest_date": "2027-01-15",
+   "record": 10.05
+  },
+  {
+   "name": "Humaitá",
+   "today": 7.55,
+   "date": "2026-12-20",
+   "crest": 8.82,
+   "crest_range": [
+    8.2,
+    9.67
+   ],
+   "crest_date": "2027-01-04",
+   "record": 7.74
+  }
+ ]
+}

@@ -1,0 +1,294 @@
+{
+ "version": "0.1.0",
+ "run_date": "2026-12-21",
+ "ran_at": "2026-12-21T22:44:54.097935+00:00",
+ "seconds": 51.2,
+ "seed": 20261217,
+ "n_runs": 6000,
+ "numpy": "1.24.4",
+ "pandas": "2.0.3",
+ "inputs": {
+  "rain_outlook": {
+   "issued": "2026-12-18",
+   "source": "DMH (17-18 Dec): storm system Fri 18 - Sun 20 Dec, 80-150 mm in the south, centre and west incl. Asunción, 40-70 mm elsewhere, then low rain chances through the Christmas week. INA (15-16 Dec): moderate to abundant rain over the Paraguay basin within its 15-day window.",
+   "events": [
+    {
+     "date": "2026-12-19",
+     "size": [
+      0.25,
+      0.7
+     ],
+     "note": "DMH storm 18-20 Dec"
+    }
+   ],
+   "rate_cap": [
+    {
+     "start": "2026-12-21",
+     "end": "2026-12-27",
+     "rate": 0.3,
+     "note": "DMH: low rain probability next week"
+    }
+   ],
+   "rate_floor": [
+    {
+     "start": "2026-12-28",
+     "end": "2027-01-02",
+     "rate": 1.5,
+     "size": 0.6,
+     "note": "INA outlook"
+    }
+   ]
+  },
+  "parana_outlook": {
+   "issued": "2026-12-18",
+   "source": "INA forecast reported 16 Dec: Corrientes about 8.13 m on 29 Dec, possibly up to ~8.30 m toward year-end.",
+   "corrientes_peak_m": 8.3,
+   "corrientes_peak_date": "2026-12-29",
+   "backwater": {
+    "until": "2027-01-28",
+    "recover_by": "2027-03-29",
+    "mult_range": [
+     0.6,
+     0.9
+    ]
+   }
+  },
+  "drivers": {
+   "issued": "2026-12-18",
+   "enso": {
+    "class": "very_strong",
+    "note": "NOAA CPC 10 Dec 2026: El Niño Advisory; very strong event likely through Dec-Feb, peaking in the next month or two, weakening in Mar-May 2027.",
+    "source": "https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso_advisory/ensodisc.shtml"
+   },
+   "pantanal": {
+    "class": "low",
+    "ladario_m": 1.54,
+    "ladario_date": "2026-12-17",
+    "trend_14d_m": -0.05,
+    "note": "Ladário well below its flood range and slowly falling: no big Pantanal pulse building yet.",
+    "source": "DMH station table (Puerto Ladario - Brasil)"
+   },
+   "official": {
+    "issued": "2026-12-14",
+    "source": "DMH Boletín hidrológico 14 dic 2026",
+    "dates": [
+     "2026-12-21",
+     "2026-12-28"
+    ],
+    "stations": {
+     "bahia-negra": [
+      4.19,
+      4.31
+     ],
+     "concepcion": [
+      8.07,
+      8.17
+     ],
+     "asuncion": [
+      7.17,
+      7.72
+     ],
+     "alberdi": [
+      7.78,
+      7.93
+     ],
+     "pilar": [
+      7.57,
+      7.87
+     ]
+    },
+    "foro": "IV Foro Hidroclimático (11 Dec 2026): Asunción maximum for Dec-Feb in the 7.80-8.20 m range (2015 analogue)."
+   }
+  }
+ },
+ "hashes": {
+  "rain_outlook.json": "d1f91b2714140759",
+  "parana_outlook.json": "f51ce9d55834d8a5",
+  "drivers.json": "ab1c42a4004f678f",
+  "fits.json": "a339393c14abda97"
+ },
+ "readings": {
+  "rows": 10075,
+  "stations": 31,
+  "last_date": "2026-12-21",
+  "sources": {
+   "dmh": 5133,
+   "mirror": 4942
+  }
+ },
+ "summary": {
+  "run_date": "2026-12-21",
+  "asuncion": 8.5,
+  "median_crest": 9.679,
+  "crest_p10": 9.294,
+  "crest_p90": 10.164,
+  "p_record": 0.998,
+  "crest_date": "2027-01-09",
+  "below75_p50": "2027-04-27",
+  "no_rain": 9.62,
+  "drivers": {
+   "enso": "very_strong",
+   "pantanal": "low",
+   "summer_w": {
+    "dry_break": 0.3,
+    "wet": 0.5,
+    "extreme": 0.2
+   },
+   "autumn_w": {
+    "normal": 0.6,
+    "wet_decay": 0.4
+   },
+   "pantanal_w": {
+    "none": 0.6,
+    "partial": 0.32,
+    "recovery": 0.08
+   }
+  },
+  "gauges": [
+   {
+    "name": "Bahía Negra",
+    "today": 4.44,
+    "date": "2026-12-21",
+    "crest": 4.79,
+    "crest_range": [
+     4.44,
+     6.18
+    ],
+    "crest_date": "2027-01-20",
+    "record": 6.95
+   },
+   {
+    "name": "Fuerte Olimpo",
+    "today": 6.76,
+    "date": "2026-12-21",
+    "crest": 7.11,
+    "crest_range": [
+     6.78,
+     8.24
+    ],
+    "crest_date": "2027-01-11",
+    "record": 9.6
+   },
+   {
+    "name": "Isla Margarita",
+    "today": 7.37,
+    "date": "2026-12-21",
+    "crest": 7.49,
+    "crest_range": [
+     7.37,
+     8.64
+    ],
+    "crest_date": "2026-12-31",
+    "record": 7.7
+   },
+   {
+    "name": "Vallemí",
+    "today": 7.84,
+    "date": "2026-12-21",
+    "crest": 7.86,
+    "crest_range": [
+     7.84,
+     8.83
+    ],
+    "crest_date": "2026-12-26",
+    "record": 8.56
+   },
+   {
+    "name": "Concepción",
+    "today": 9.3,
+    "date": "2026-12-21",
+    "crest": 9.3,
+    "crest_range": [
+     9.3,
+     9.73
+    ],
+    "crest_date": "2026-12-21",
+    "record": 8.66
+   },
+   {
+    "name": "Rosario",
+    "today": 8.9,
+    "date": "2026-12-21",
+    "crest": 9.01,
+    "crest_range": [
+     8.9,
+     9.41
+    ],
+    "crest_date": "2026-12-28",
+    "record": 8.4
+   },
+   {
+    "name": "Asunción",
+    "today": 8.5,
+    "date": "2026-12-21",
+    "crest": 9.68,
+    "crest_range": [
+     9.29,
+     10.16
+    ],
+    "crest_date": "2027-01-09",
+    "record": 9.01
+   },
+   {
+    "name": "Itá Enramada",
+    "today": 8.68,
+    "date": "2026-12-21",
+    "crest": 9.92,
+    "crest_range": [
+     9.52,
+     10.41
+    ],
+    "crest_date": "2027-01-10",
+    "record": 8.0
+   },
+   {
+    "name": "Villeta",
+    "today": 8.36,
+    "date": "2026-12-21",
+    "crest": 9.26,
+    "crest_range": [
+     8.74,
+     10.0
+    ],
+    "crest_date": "2027-01-09",
+    "record": 8.94
+   },
+   {
+    "name": "Alberdi",
+    "today": 9.1,
+    "date": "2026-12-21",
+    "crest": 11.55,
+    "crest_range": [
+     10.97,
+     12.22
+    ],
+    "crest_date": "2027-01-15",
+    "record": 10.14
+   },
+   {
+    "name": "Pilar",
+    "today": 8.47,
+    "date": "2026-12-21",
+    "crest": 10.36,
+    "crest_range": [
+     9.66,
+     11.11
+    ],
+    "crest_date": "2027-01-15",
+    "record": 10.05
+   },
+   {
+    "name": "Humaitá",
+    "today": 7.8,
+    "date": "2026-12-21",
+    "crest": 9.0,
+    "crest_range": [
+     8.41,
+     9.84
+    ],
+    "crest_date": "2027-01-05",
+    "record": 7.74
+   }
+  ]
+ }
+}
